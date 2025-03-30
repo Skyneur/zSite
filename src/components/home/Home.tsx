@@ -1,17 +1,17 @@
-import { FC } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { FC, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
-import './Home.scss';
+import "./Home.scss";
 
-import usability from '../../assets/icons/usability_icon.svg';
-import support from '../../assets/icons/support_icon.svg';
-import activity from '../../assets/icons/activity_icon.svg';
+import usability from "../../assets/icons/usability_icon.svg";
+import support from "../../assets/icons/support_icon.svg";
+import activity from "../../assets/icons/activity_icon.svg";
 
 const citations = [
-  'Du concept au code, nous donnons vie à vos projets.',
-  'Inspirez-nous, nous créons pour vous.',
-  'Des solutions innovantes pour des idées audacieuses.',
-  'Vos défis, notre innovation.',
+  "Du concept au code, nous donnons vie à vos projets.",
+  "Inspirez-nous, nous créons pour vous.",
+  "Des solutions innovantes pour des idées audacieuses.",
+  "Vos défis, notre innovation.",
   "L'avenir de votre projet commence ici.",
 ];
 
@@ -29,7 +29,35 @@ interface HomeProps {
   }[];
 }
 
+interface Review {
+  id: number;
+  content: string;
+  rate: number;
+  reviewer_name: string;
+  reviewer_avatar: string;
+  review_date: string;
+}
+
 const Home: FC<HomeProps> = ({ products }: HomeProps) => {
+  const [reviews, setReviews] = useState<Array<Review>>([]);
+  useEffect(() => {
+    const fetchReviews = async () => {
+      const response = await fetch("http://localhost:8080/api/reviews", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      console.log("Response status:", response);
+      const data = await response.json();
+      console.log(data);
+      setReviews(data);
+    };
+    fetchReviews();
+  }, []);
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -122,6 +150,38 @@ const Home: FC<HomeProps> = ({ products }: HomeProps) => {
       <div className="zone" id="opinions">
         <h1 className="title">
           <span className="primary">///</span> YOUR OPINIONS
+          {reviews.length > 0 && (
+            <div id="opinionsContainer">
+              <AnimatePresence>
+                {reviews.map((review, index) => (
+                  <motion.div
+                    key={index}
+                    className="opinion"
+                    initial={{ opacity: 0, y: -50 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -50 }}
+                    transition={{ duration: 0.5 }}
+                  >
+                    <img
+                      src={review.reviewer_avatar}
+                      alt="Reviewer Avatar"
+                      className="avatar"
+                    />
+                    <p className="content">{review.content}</p>
+                    <p className="author">- {review.reviewer_name}</p>
+                    <p className="date">{review.review_date}</p>
+                    <div className="stars">
+                      {Array.from({ length: review.rate }, (_, i) => (
+                        <span key={i} className="star">
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
         </h1>
       </div>
     </motion.div>
