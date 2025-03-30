@@ -1,0 +1,21 @@
+$primary: #ff3837;
+$light: #ffd8d8;
+$dark: #330908;
+$background: #070707;
+$dark: #121212;
+
+@font-face {
+  font-family: 'BebasNeue';
+  src: url('../assets/fonts/BebasNeue-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+* {
+  user-select: none;
+  -webkit-user-drag: none;
+
+  &::selection {
+    background-color: $primary;
+  }
+}

@@ -1,0 +1,131 @@
+import { FC } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+
+import './Home.scss';
+
+import usability from '../../assets/icons/usability_icon.svg';
+import support from '../../assets/icons/support_icon.svg';
+import activity from '../../assets/icons/activity_icon.svg';
+
+const citations = [
+  'Du concept au code, nous donnons vie à vos projets.',
+  'Inspirez-nous, nous créons pour vous.',
+  'Des solutions innovantes pour des idées audacieuses.',
+  'Vos défis, notre innovation.',
+  "L'avenir de votre projet commence ici.",
+];
+
+interface HomeProps {
+  products: {
+    name: string;
+    description: string;
+    header: string;
+    developers: string[];
+    links: {
+      label: string;
+      icon: string;
+      url: string;
+    }[];
+  }[];
+}
+
+const Home: FC<HomeProps> = ({ products }: HomeProps) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      id="home"
+      key="home"
+    >
+      <div className="zone" id="first">
+        <div id="info">
+          <h1 id="name">ZPROJECT</h1>
+          <p id="slogan">"{citations[1]}"</p>
+        </div>
+      </div>
+      <div className="zone" id="aboutus">
+        <h1 className="title">
+          <span className="primary">///</span> ABOUT US
+        </h1>
+        <p className="description">
+          zProject, led by zSquad, is a French project run by a team of
+          passionate developers offering a wide range of development services.
+          Our team specializes in creating websites, Discord bots, and FiveM
+          elements (RageUI and React). Additionally, we provide high-quality
+          graphic design services tailored to your specific needs. Whether it's
+          logo design, UI/UX design, or any other graphic element, we guarantee
+          top-tier visuals that enhance your project. For the development side,
+          we are committed to providing our users with both free and open-source
+          solutions, as well as paid options with encryption. Our primary focus
+          is ensuring the security, optimization, and smooth operation of our
+          scripts, combined with visually captivating designs that leave a
+          lasting impression.
+        </p>
+        <div id="titles">
+          <div className="part">
+            <div className="titleContainer">
+              <h1 className="title">USABILITY</h1>
+              <img src={usability} className="icon" />
+            </div>
+            <p className="content">
+              At zProject, we prioritize usability by designing intuitive and
+              user-friendly solutions. Our scripts and tools are developed with
+              a focus on accessibility, ensuring that even those with minimal
+              technical knowledge can implement and manage them effortlessly.
+              Whether it’s our FiveM scripts, Discord bots, or web solutions, we
+              strive to create seamless experiences with well-documented
+              features and clear interfaces. Our goal is to simplify complex
+              processes while maintaining high performance and flexibility.
+            </p>
+          </div>
+          <div className="part">
+            <div className="titleContainer">
+              <h1 className="title">SUPPORT</h1>
+              <img src={support} className="icon" />
+            </div>
+            <p className="content">
+              We believe that great development goes hand in hand with
+              exceptional support. Our team is dedicated to assisting clients at
+              every stage, from installation to troubleshooting and
+              customization. We offer responsive support through multiple
+              channels, including Discord, ensuring quick and efficient
+              resolutions to any issues. Whether you’re using our free solutions
+              or premium services, we are committed to providing reliable
+              assistance to keep your projects running smoothly.
+            </p>
+          </div>
+          <div className="part">
+            <div className="titleContainer">
+              <h1 className="title">ACTIVITY</h1>
+              <img src={activity} className="icon" />
+            </div>
+            <p className="content">
+              The zSquad stands out for its constant activity and innovation.
+              Our team regularly releases updates, optimizations, and new
+              features to enhance user experience. We actively listen to
+              community feedback and implement improvements to stay ahead of
+              industry trends. By maintaining a steady development pace and
+              engaging with our users, we ensure that our solutions remain
+              relevant, secure, and fully optimized for modern needs.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="zone" id="products">
+        <h1 className="title">
+          <span className="primary">///</span> OUR PRODUCTS
+        </h1>
+        <input type="text" id="research" placeholder="Research..." />
+        <div id="productsContainer"></div>
+      </div>
+      <div className="zone" id="opinions">
+        <h1 className="title">
+          <span className="primary">///</span> YOUR OPINIONS
+        </h1>
+      </div>
+    </motion.div>
+  );
+};
+
+export default Home;
