@@ -5,28 +5,35 @@ import { DocSection } from '../../documentation/types';
 import './Documentation.scss';
 import ReactMarkdown from 'react-markdown';
 import CodeBlock from './CodeBlock';
-import { ScrollIcon, ArrowIcon } from './DocIcons';
+
+// Importez les images et icônes nécessaires
+// Ces chemins doivent être ajustés en fonction de votre structure de dossiers
+import codeIcon from "../../assets/icons/code-icon.svg";
+import scrollIcon from "../../assets/icons/uil-scroll.svg";
+import arrowIcon from "../../assets/icons/arrow.svg"; 
+import arrowDownIcon from "../../assets/icons/arrow-down.svg";
+import clarityPasteSolid from "../../assets/icons/clarity-paste-solid.svg";
+import deviconPlainLua from "../../assets/icons/devicon-plain-lua.svg";
 
 const Documentation: FC = () => {
   const [selectedDoc, setSelectedDoc] = useState(documentations[0]?.id || '');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
   const [activeSection, setActiveSection] = useState<string>('');
-  const [docNavOpen, setDocNavOpen] = useState(false);
 
-  const filteredDocs = documentations.filter(doc => 
-    doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    doc.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-  
   const currentDoc = documentations.find(doc => doc.id === selectedDoc);
 
-  // Initialiser les sections développées avec la première section
+  // Initialiser les sections développées
   useEffect(() => {
     if (currentDoc && currentDoc.sections.length > 0) {
-      setExpandedSections({
-        [currentDoc.sections[0].title]: true
+      const initialExpandedState: { [key: string]: boolean } = {};
+      
+      // Pour le design, on étend par défaut la section "Thèmes" (ajustez selon votre besoin)
+      currentDoc.sections.forEach(section => {
+        initialExpandedState[section.title] = section.title === 'Thèmes';
       });
+      
+      setExpandedSections(initialExpandedState);
       setActiveSection(currentDoc.sections[0].title);
     }
   }, [currentDoc]);
@@ -38,83 +45,222 @@ const Documentation: FC = () => {
     }));
   };
 
-  const toggleDocNav = () => {
-    setDocNavOpen(!docNavOpen);
-  };
-
-  const flattenSections = (sections: DocSection[], level = 1): { title: string; level: number }[] => {
-    return sections.reduce((acc: { title: string; level: number }[], section) => {
-      acc.push({ title: section.title, level });
-      if (section.subsections && section.subsections.length > 0) {
-        acc = [...acc, ...flattenSections(section.subsections, level + 1)];
-      }
-      return acc;
-    }, []);
-  };
-
-  const allSections = currentDoc ? flattenSections(currentDoc.sections) : [];
-
-  const scrollToSection = (sectionTitle: string) => {
-    const element = document.getElementById(`section-${sectionTitle.replace(/\s+/g, '-').toLowerCase()}`);
-    if (element) {
-      // Ajuster le défilement pour tenir compte de la navbar
-      const navbarHeight = window.innerHeight * 0.06; // 6% de la hauteur de la fenêtre
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.scrollY - navbarHeight - 20;
-      
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-      
-      setActiveSection(sectionTitle);
+  // Trouver la sous-section active
+  const findActiveSubsection = (section: DocSection): boolean => {
+    if (section.title === activeSection) {
+      return true;
     }
+    if (section.subsections) {
+      return section.subsections.some(subsection => findActiveSubsection(subsection));
+    }
+    return false;
   };
 
-  // Fonction pour rendre les sections avec les IDs appropriés
-  const renderSection = (section: DocSection, level = 1) => (
-    <div 
-      className="doc-section" 
-      key={section.title} 
-      id={`section-${section.title.replace(/\s+/g, '-').toLowerCase()}`}
-    >
-      <h3 className={`section-title level-${level}`}>
-        {level > 1 && <span className="primary">{'//'.repeat(level-1)}</span>} {section.title}
-      </h3>
-      <div className="section-content">
-        {typeof section.content === 'string' ? (
-          processMarkdown(section.content)
-        ) : (
-          section.content
-        )}
-      </div>
-      {section.subsections?.map(subsection => renderSection(subsection, level + 1))}
-    </div>
-  );
+  // Fonction pour rendre le menu de gauche selon le design
+  const renderLeftMenu = () => {
+    if (!currentDoc) return null;
 
-  const processMarkdown = (content: string) => {
-    const components = {
-      code: ({ node, inline, className, children, ...props }: any) => {
-        const match = /language-(\w+)/.exec(className || '');
-        const fileMatch = /file=([^}]+)}/.exec(className || '');
+    return (
+      <div className="frame left-panel">
+        <div className="div">
+          <div className="text-wrapper">{currentDoc.name}</div>
+          <div className="text-wrapper-2">Version {currentDoc.version}</div>
+          <div className="mingcute-code-line">
+            <img className="group" alt="Code icon" src={codeIcon} />
+          </div>
+          <img className="uil-scroll" alt="Scroll" src={scrollIcon} />
+        </div>
         
-        if (!inline && match) {
+        <div className="rectangle" />
+        
+        <div className="group-2">
+          {currentDoc.sections.map((section, index) => {
+            const isExpanded = expandedSections[section.title];
+            const isActive = findActiveSubsection(section);
+            
+            // Si la section a des sous-sections
+            if (section.subsections && section.subsections.length > 0) {
+              return (
+                <div className={`section-container ${isExpanded ? 'expanded' : ''}`} key={index}>
+                  <div 
+                    className={`div-3 ${isActive ? 'active' : ''}`} 
+                    onClick={() => toggleSection(section.title)}
+                  >
+                    <div className="text-wrapper-3">{section.title}</div>
+                    <img 
+                      className="weui-arrow-filled" 
+                      alt="Toggle section" 
+                      src={arrowIcon} 
+                      style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+                    />
+                  </div>
+                  
+                  {isExpanded && section.subsections && (
+                    <div className="div-4">
+                      <div className="div-2">
+                        <div className={`text-wrapper-4 ${isActive ? 'active' : ''}`}>{section.title}</div>
+                        <img className="img" alt="Arrow down" src={arrowDownIcon} />
+                      </div>
+                      
+                      <div className="overlap-group">
+                        {section.subsections.map((subsection, subIndex) => {
+                          const isSubActive = activeSection === subsection.title;
+                          
+                          return (
+                            <div 
+                              className={`div-wrapper-${subIndex + 2} ${isSubActive ? 'active' : ''}`}
+                              key={subIndex}
+                              onClick={() => setActiveSection(subsection.title)}
+                            >
+                              <div className={`text-wrapper-${isSubActive ? '6' : '5'}`}>{subsection.title}</div>
+                            </div>
+                          );
+                        })}
+                        <div className="rectangle-2" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }
+            
+            // Section simple sans sous-sections
+            return (
+              <div 
+                className={`div-wrapper ${activeSection === section.title ? 'active' : ''}`}
+                key={index}
+                onClick={() => setActiveSection(section.title)}
+              >
+                <div className="text-wrapper-3">{section.title}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  // Fonction pour styliser le contenu
+  const stylizeText = (text: string) => {
+    // Remplacer les **texte** par des spans avec la classe text-wrapper-6
+    text = text.replace(/\*\*(.*?)\*\*/g, '<span class="text-wrapper-6">$1</span>');
+    
+    // Remplacer les *texte* par des spans avec la classe text-wrapper-8
+    text = text.replace(/\*(.*?)\*/g, '<span class="text-wrapper-8">$1</span>');
+    
+    return text;
+  };
+
+  // Fonction pour rendre les sections avec style
+  const renderStylizedContent = (content: string) => {
+    // Séparer le contenu en sections
+    const sections = content.split('\n\n');
+    
+    return sections.map((section, index) => {
+      // Vérifier si c'est un titre (### Titre)
+      if (section.startsWith('###')) {
+        const title = section.replace('###', '').trim();
+        return (
+          <div key={index} className="text-wrapper-5">{title}</div>
+        );
+      }
+      
+      // Vérifier si c'est un bloc de code
+      if (section.startsWith('```')) {
+        // Extraire le langage et le code
+        const matches = section.match(/```(\w+)\s*([\s\S]*?)```/);
+        if (matches && matches.length > 2) {
+          const language = matches[1];
+          const code = matches[2].trim();
+          
           return (
-            <CodeBlock
-              language={match[1]}
-              fileName={fileMatch ? fileMatch[1] : undefined}
-              code={String(children).replace(/\n$/, '')}
-            />
+            <div key={index} className="div-2 code-block">
+              <div className="overlap-group">
+                <div className="div-3">
+                  <img className="devicon-plain-lua" alt="Lua icon" src={deviconPlainLua} />
+                  <img 
+                    className="clarity-paste-solid" 
+                    alt="Copy" 
+                    src={clarityPasteSolid} 
+                    onClick={() => navigator.clipboard.writeText(code)}
+                  />
+                </div>
+                <div className="text-wrapper-9">{language}.lua</div>
+              </div>
+              <p className="local-menu-zui" dangerouslySetInnerHTML={{ 
+                __html: code
+                  .replace(/local/g, '<span class="text-wrapper-10">local</span>')
+                  .replace(/CreateMenu/g, '<span class="text-wrapper-11">CreateMenu</span>')
+                  .replace(/((?!local|CreateMenu)[\w.]+)/g, '<span class="text-wrapper-7">$1</span>')
+              }} />
+            </div>
           );
         }
-        return <code className={className} {...props}>{children}</code>;
       }
-    };
-    
+      
+      // Paragraphe normal
+      return (
+        <p key={index} className="les-notifications-de" dangerouslySetInnerHTML={{ 
+          __html: '<span class="span">' + stylizeText(section) + '</span>' 
+        }} />
+      );
+    });
+  };
+
+  // Fonction pour rendre une section
+  const renderSection = (section: DocSection, level = 1) => {
     return (
-      <ReactMarkdown components={components}>
-        {content}
-      </ReactMarkdown>
+      <div 
+        className="doc-section" 
+        key={section.title} 
+        id={`section-${section.title.replace(/\s+/g, '-').toLowerCase()}`}
+      >
+        {level === 1 ? (
+          <h1 className="text-wrapper-3">{section.title}</h1>
+        ) : (
+          <h2 className="text-wrapper-4">{section.title}</h2>
+        )}
+        
+        <div className="section-content">
+          {typeof section.content === 'string' ? (
+            renderStylizedContent(section.content)
+          ) : (
+            section.content
+          )}
+        </div>
+        
+        {section.subsections?.map(subsection => renderSection(subsection, level + 1))}
+      </div>
+    );
+  };
+
+  // Créer le fil d'Ariane
+  const renderBreadcrumb = () => {
+    if (!currentDoc) return null;
+
+    const activeSectionObj = currentDoc.sections.find(section => 
+      section.title === activeSection || 
+      section.subsections?.some(sub => sub.title === activeSection)
+    );
+
+    const activeSubsection = activeSectionObj?.subsections?.find(sub => 
+      sub.title === activeSection
+    );
+
+    return (
+      <div className="breadcrumb">
+        <div className="text-wrapper">{currentDoc.name}</div>
+        <img className="weui-arrow-filled" alt="Arrow" src={arrowIcon} />
+        
+        {activeSectionObj && activeSectionObj.title !== activeSection && (
+          <>
+            <div className="text-wrapper">{activeSectionObj.title}</div>
+            <img className="weui-arrow-filled" alt="Arrow" src={arrowIcon} />
+          </>
+        )}
+        
+        <div className="text-wrapper-2">{activeSection}</div>
+      </div>
     );
   };
 
@@ -126,96 +272,29 @@ const Documentation: FC = () => {
       id="documentation"
     >
       <div className="doc-container">
-        <div className="left-panel">
-          {/* Barre de navigation à gauche (documentations) */}
-          <div className="doc-nav">
-            <div className="doc-nav-header" onClick={toggleDocNav}>
-              <div className="icon-container">
-                <div className="icon-bg">
-                  <img src="/images/lua-icon.svg" alt="Documentation" width="16" height="16" />
-                </div>
-              </div>
-              <div className="header-text">
-                <h2>{currentDoc?.name || "Documentation"}</h2>
-                <span className="version">v{currentDoc?.version || "1.0"}</span>
-              </div>
-              <div className={`arrow-icon ${docNavOpen ? 'open' : ''}`}>
-                <svg width="12" height="24" viewBox="0 0 12 24" fill="none">
-                  <path d="M3 8L9 12L3 16V8Z" fill="white" fillOpacity="0.5" />
-                </svg>
-              </div>
-            </div>
-            
-            {docNavOpen && (
-              <div className="doc-dropdown">
-                <input
-                  type="text"
-                  className="search-input"
-                  placeholder="Rechercher une documentation..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                />
-                
-                <div className="doc-list">
-                  {filteredDocs.map(doc => (
-                    <div
-                      key={doc.id}
-                      className={`doc-item ${selectedDoc === doc.id ? 'selected' : ''}`}
-                      onClick={() => {
-                        setSelectedDoc(doc.id);
-                        setDocNavOpen(false);
-                      }}
-                    >
-                      <h3>{doc.name}</h3>
-                      <p className="doc-description">{doc.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Table des matières (maintenant sous la navigation des documentations) */}
-          <div className="toc-nav">
-            <div className="toc-header">
-              <h3>Table des matières</h3>
-            </div>
-            <div className="toc-content">
-              {allSections.map((section, index) => (
-                <div 
-                  key={index}
-                  className={`toc-item level-${section.level} ${activeSection === section.title ? 'active' : ''}`}
-                  onClick={() => scrollToSection(section.title)}
-                >
-                  <span>{section.title}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Menu de gauche avec le nouveau design */}
+        {renderLeftMenu()}
         
         {/* Contenu principal de la documentation */}
         <div className="doc-content">
           {currentDoc ? (
-            <>
-              <div className="breadcrumb">
-                <span className="breadcrumb-item muted">Documentation</span>
-                <svg className="arrow-icon" width="12" height="24" viewBox="0 0 12 24" fill="none">
-                  <path d="M3 8L9 12L3 16V8Z" fill="white" fillOpacity="0.5" />
-                </svg>
-                <span className="breadcrumb-item">{currentDoc.name}</span>
-              </div>
-              
-              <h1 className="doc-title">{currentDoc.name}</h1>
-              
-              <div className="doc-intro">
-                <p className="doc-description">{currentDoc.description}</p>
-              </div>
+            <div className="content-frame">
+              {renderBreadcrumb()}
               
               <div className="doc-main">
-                {currentDoc.sections.map(section => renderSection(section))}
+                {currentDoc.sections.map(section => 
+                  (section.title === activeSection || 
+                   section.subsections?.some(sub => sub.title === activeSection)) && 
+                  renderSection(section)
+                )}
+                
+                {currentDoc.sections.map(section => 
+                  section.subsections?.map(subsection => 
+                    subsection.title === activeSection && renderSection(subsection)
+                  )
+                )}
               </div>
-            </>
+            </div>
           ) : (
             <div className="no-doc-selected">
               <h2>Sélectionnez une documentation</h2>
