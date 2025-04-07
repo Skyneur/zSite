@@ -1,14 +1,29 @@
 import React, { FC, useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import documentations from '../../documentation';
 import { DocSection } from '../../documentation/types';
 import './Documentation.scss';
-import { CodeIcon, ScrollIcon, ArrowIcon, LuaIcon, CopyIcon } from './DocIcons';
+import { CodeIcon, ScrollIcon, ArrowIcon } from './DocIcons';
 import CodeBlock from './CodeBlock';
+import DocumentNavigation from './DocumentNavigation';
 
 // Ajoutez cette fonction pour détecter les appareils mobiles
 const isMobile = () => {
   return window.innerWidth <= 768;
+};
+
+// Ajoutez cette fonction près du début du fichier, après les imports
+const wrapLongBlocks = (content: string) => {
+  // Ajouter des classes spéciales aux blocs de code particulièrement longs
+  return content.replace(
+    /```(lua|bash)([\s\S]*?)```/g, 
+    (match, language, code) => {
+      if (code.length > 500) { // Si le code est très long
+        return `\`\`\`${language} long-code-block\n${code}\`\`\``;
+      }
+      return match;
+    }
+  );
 };
 
 const Documentation: FC = () => {
@@ -158,20 +173,92 @@ const Documentation: FC = () => {
   };
 
   const stylizeText = (text: string) => {
+    // Liens Markdown [texte](url)
+    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link">$1</a>');
+    
+    // Texte en gras
     text = text.replace(/\*\*(.*?)\*\*/g, '<span class="text-wrapper-6">$1</span>');
+    
+    // Texte en italique
     text = text.replace(/\*(.*?)\*/g, '<span class="text-wrapper-8">$1</span>');
+    
     return text;
   };
 
   const renderStylizedContent = (content: string) => {
-    const sections = content.split('\n\n');
-    
-    return sections.map((section, index) => {
-      if (section.startsWith('###')) {
-        const title = section.replace('###', '').trim();
-        return <div key={index} className="text-wrapper-5">{title}</div>;
+    // Divisez le contenu en sections tout en préservant les blocs de code et autres éléments
+    const splitSections = (content: string) => {
+      const result = [];
+      let currentSection = '';
+      let inCodeBlock = false;
+      
+      // Diviser le contenu ligne par ligne
+      const lines = content.split('\n');
+      
+      for (const line of lines) {
+        // Vérifier si nous entrons ou sortons d'un bloc de code
+        if (line.startsWith('```')) {
+          inCodeBlock = !inCodeBlock;
+          currentSection += line + '\n';
+        } 
+        // Si la ligne est vide et que nous ne sommes pas dans un bloc de code, c'est une nouvelle section
+        else if (line.trim() === '' && !inCodeBlock) {
+          if (currentSection.trim() !== '') {
+            result.push(currentSection.trim());
+          }
+          currentSection = '';
+        } 
+        // Sinon, ajouter la ligne à la section en cours
+        else {
+          currentSection += line + '\n';
+        }
       }
       
+      // Ajouter la dernière section si elle n'est pas vide
+      if (currentSection.trim() !== '') {
+        result.push(currentSection.trim());
+      }
+      
+      return result;
+    };
+
+    const sections = splitSections(content);
+    
+    return sections.map((section, index) => {
+      // Titres avec ## (h2)
+      if (section.startsWith('##') && !section.startsWith('###')) {
+        const title = section.replace(/^##\s+/, '').trim();
+        return <h2 key={index} className="text-wrapper-4">{title}</h2>;
+      }
+      
+      // Titres avec ### (h3)
+      if (section.startsWith('###')) {
+        const title = section.replace(/^###\s+/, '').trim();
+        return <h3 key={index} className="text-wrapper-5">{title}</h3>;
+      }
+      
+      // Séparateurs horizontaux
+      if (section.trim() === '---') {
+        return <hr key={index} className="doc-separator" />;
+      }
+      
+      // Listes à puces
+      if (section.trim().match(/^\s*-\s+/)) {
+        const listItems = section.split('\n').filter(line => line.trim() !== '');
+        return (
+          <ul key={index} className="doc-list">
+            {listItems.map((item, itemIndex) => (
+              <li key={itemIndex} className="doc-list-item">
+                <span dangerouslySetInnerHTML={{ 
+                  __html: stylizeText(item.replace(/^\s*-\s+/, '')) 
+                }} />
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      
+      // Blocs de code
       if (section.startsWith('```')) {
         const matches = section.match(/```(\w+)\s*([\s\S]*?)```/);
         if (matches && matches.length > 2) {
@@ -182,13 +269,15 @@ const Documentation: FC = () => {
             <CodeBlock 
               key={index}
               language={language}
-              fileName={`${language}.lua`}
+              fileName={`${language}`}
               code={code}
             />
           );
         }
+        return null;
       }
       
+      // Paragraphes normaux
       return (
         <p key={index} className="les-notifications-de" dangerouslySetInnerHTML={{ 
           __html: '<span class="span">' + stylizeText(section) + '</span>' 
@@ -197,29 +286,54 @@ const Documentation: FC = () => {
     });
   };
 
-  const renderSection = (section: DocSection, level = 1) => (
-    <div 
-      className="doc-section" 
-      key={section.title} 
-      id={`section-${section.title.replace(/\s+/g, '-').toLowerCase()}`}
-    >
-      {level === 1 ? (
-        <h1 className="text-wrapper-3">{section.title}</h1>
-      ) : (
-        <h2 className="text-wrapper-4">{section.title}</h2>
-      )}
-      
-      <div className="section-content">
-        {typeof section.content === 'string' ? (
-          renderStylizedContent(section.content)
+  const renderSection = (section: DocSection, level = 1) => {
+    const processedContent = typeof section.content === 'string' 
+      ? wrapLongBlocks(section.content) 
+      : section.content;
+
+    return (
+      <motion.div
+        className="doc-section"
+        key={section.title}
+        id={`section-${section.title.replace(/\s+/g, '-').toLowerCase()}`}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
+        transition={{ duration: 0.5 }}
+      >
+        {level === 1 ? (
+          <motion.h1 
+            className="text-wrapper-3"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+          >{section.title}</motion.h1>
         ) : (
-          section.content
+          <motion.h2 
+            className="text-wrapper-4"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+          >{section.title}</motion.h2>
         )}
-      </div>
-      
-      {section.subsections?.map(subsection => renderSection(subsection, level + 1))}
-    </div>
-  );
+        
+        <motion.div 
+          className="section-content"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4, duration: 0.6 }}
+        >
+          {typeof processedContent === 'string' ? (
+            renderStylizedContent(processedContent)
+          ) : (
+            processedContent
+          )}
+        </motion.div>
+        
+        {section.subsections?.map(subsection => renderSection(subsection, level + 1))}
+      </motion.div>
+    );
+  };
 
   const renderBreadcrumb = () => {
     if (!currentDoc) return null;
@@ -230,19 +344,46 @@ const Documentation: FC = () => {
     );
 
     return (
-      <div className="breadcrumb">
+      <motion.div 
+        className="breadcrumb"
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <div className="text-wrapper">{currentDoc.name}</div>
         <div className="weui-arrow-filled"><ArrowIcon /></div>
         
         {activeSectionObj && activeSectionObj.title !== activeSection && (
-          <>
-            <div className="text-wrapper">{activeSectionObj.title}</div>
-            <div className="weui-arrow-filled"><ArrowIcon /></div>
-          </>
+          <AnimatePresence>
+            <motion.div
+              key={activeSectionObj.title}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 10 }}
+              className="text-wrapper"
+            >
+              {activeSectionObj.title}
+            </motion.div>
+            <motion.div 
+              className="weui-arrow-filled"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <ArrowIcon />
+            </motion.div>
+          </AnimatePresence>
         )}
         
-        <div className="text-wrapper-2">{activeSection}</div>
-      </div>
+        <motion.div 
+          className="text-wrapper-2"
+          key={activeSection}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+        >
+          {activeSection}
+        </motion.div>
+      </motion.div>
     );
   };
 
@@ -251,36 +392,71 @@ const Documentation: FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.5 }}
       id="documentation"
     >
       <div className="doc-container">
-        {renderLeftMenu()}
+        <motion.div
+          initial={{ x: -30, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="frame left-panel"
+        >
+          {renderLeftMenu()}
+        </motion.div>
         
-        <div className="doc-content">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+          className="doc-content"
+        >
           {currentDoc ? (
             <div className="content-frame">
               {renderBreadcrumb()}
               
-              <div className="doc-main">
-                {currentDoc.sections.map(section => 
-                  (section.title === activeSection || 
-                   section.subsections?.some(sub => sub.title === activeSection)) && 
-                  renderSection(section)
-                )}
-                
-                {currentDoc.sections.map(section => 
-                  section.subsections?.map(subsection => 
-                    subsection.title === activeSection && renderSection(subsection)
-                  )
-                )}
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeSection}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.4 }}
+                  className="doc-main"
+                >
+                  {currentDoc.sections.map(section => 
+                    (section.title === activeSection || 
+                    section.subsections?.some(sub => sub.title === activeSection)) && 
+                    renderSection(section)
+                  )}
+                  
+                  {currentDoc.sections.map(section => 
+                    section.subsections?.map(subsection => 
+                      subsection.title === activeSection && renderSection(subsection)
+                    )
+                  )}
+                  
+                  {currentDoc && (
+                    <DocumentNavigation 
+                      currentDoc={currentDoc}
+                      activeSection={activeSection}
+                      setActiveSection={setActiveSection}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           ) : (
-            <div className="no-doc-selected">
+            <motion.div
+              className="no-doc-selected"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+            >
               <h2>Sélectionnez une documentation</h2>
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );

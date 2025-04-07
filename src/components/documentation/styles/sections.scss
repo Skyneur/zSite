@@ -1,0 +1,50 @@
+// Styles spécifiques pour la section Installation
+[id="section-installation"] {
+  .code-block {
+    margin: 20px 0;
+    
+    pre {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+  }
+  
+  // Pour le manifeste fxmanifest.lua qui est particulièrement long
+  pre code {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  
+  ul {
+    padding-left: 20px;
+  }
+  
+  li {
+    margin-bottom: 8px;
+  }
+  
+  h2 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+  }
+  
+  h3 {
+    margin-top: 25px;
+    margin-bottom: 10px;
+  }
+  
+  p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+  }
+  
+  code {
+    background: rgba(255, 56, 56, 0.1);
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'Menlo', 'Monaco', 'Consolas', monospace;
+  }
+}
+
+// Ajout à Documentation.scss
+@import './sections.scss';

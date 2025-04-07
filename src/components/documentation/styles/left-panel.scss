@@ -1,0 +1,377 @@
+@use '../../../stylesheets/common.scss' as *;
+@use './animations.scss' as *;
+
+// Styles pour le panneau de gauche
+.left-panel {
+  width: 293px;
+  background-color: var(--doc-panel-bg);
+  border-right: 1px solid var(--doc-border-color);
+  z-index: 2;
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+  transform: translateX(-20px);
+  animation: slideIn 0.5s ease forwards;
+  
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 5px;
+  }
+
+  // En-tête du panneau avec titre et icônes
+  .div {
+    border-radius: 4px;
+    height: 79px;
+    margin: 10px 12px;
+    overflow: hidden;
+    position: relative;
+    width: calc(100% - 24px);
+    max-width: 276px;
+
+    .text-wrapper {
+      color: var(--doc-text-color);
+      font-family: "Montserrat", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      height: 29px;
+      left: 69px;
+      letter-spacing: 0;
+      line-height: normal;
+      position: absolute;
+      top: 14px;
+      width: calc(100% - 115px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .text-wrapper-2 {
+      color: rgba(255, 255, 255, 0.5);
+      font-family: "Montserrat", sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      height: 20px;
+      left: 69px;
+      letter-spacing: 0;
+      line-height: normal;
+      position: absolute;
+      top: 43px;
+      width: calc(100% - 115px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mingcute-code-line {
+      background-color: rgba(255, 56, 55, 0.35);
+      border: 0.4px solid var(--doc-accent-color);
+      border-radius: 4px;
+      height: 48px;
+      left: 5px;
+      overflow: hidden;
+      position: absolute;
+      top: 15px;
+      width: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      svg {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    .uil-scroll {
+      height: 24px;
+      position: absolute;
+      right: 5px;
+      top: 27px;
+      width: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+      
+      &:hover {
+        transform: scale(1.2);
+      }
+    }
+  }
+
+  .rectangle {
+    background-color: var(--doc-accent-color);
+    border-radius: 4px;
+    height: 2px;
+    margin: 0 17px;
+    position: relative;
+    width: calc(100% - 34px);
+    max-width: 260px;
+  }
+
+  // Styles pour le sélecteur de documentation
+  .doc-selector {
+    background-color: rgba(10, 10, 10, 0.95);
+    border-radius: 4px;
+    border: 1px solid var(--doc-border-color);
+    margin: 5px 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    z-index: 10;
+    transform: translateY(-10px);
+    animation: scaleIn 0.3s ease forwards;
+    
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+    
+    .doc-item {
+      padding: 12px 15px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      opacity: 0;
+      animation: fadeIn 0.3s ease forwards;
+      
+      @for $i from 1 through 10 {
+        &:nth-child(#{$i}) {
+          animation-delay: 0.05s * $i;
+        }
+      }
+      
+      span {
+        color: rgba(255, 255, 255, 0.7);
+        font-family: "Montserrat", sans-serif;
+        font-size: 14px;
+      }
+      
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+        
+        span {
+          color: white;
+        }
+      }
+      
+      &.active {
+        background-color: rgba(255, 56, 55, 0.15);
+        
+        span {
+          color: white;
+        }
+      }
+      
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+
+  // Liste de sections dans le menu
+  .group-2 {
+    margin: 20px 7px;
+    position: relative;
+    width: calc(100% - 14px);
+    max-width: 279px;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(255, 56, 55, 0.2), transparent);
+      pointer-events: none;
+    }
+
+    // Lignes de section (sections principales et sous-sections)
+    .div-2, .div-3, .div-wrapper, .div-wrapper-2, .div-wrapper-3, .div-wrapper-4,
+    .div-wrapper-5, .div-wrapper-6, .div-wrapper-7, .div-wrapper-8, .div-5, .div-6, .div-7 {
+      height: 24px;
+      position: relative;
+      width: 279px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+        transform: translateX(2px);
+      }
+      
+      &.active {
+        background-color: rgba(255, 255, 255, 0.05);
+        
+        .text-wrapper-3 {
+          color: var(--doc-text-color);
+        }
+        
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 0;
+          height: 100%;
+          width: 3px;
+          background-color: var(--doc-accent-color);
+          border-radius: 0 2px 2px 0;
+        }
+      }
+      
+      .text-wrapper-3 {
+        color: rgba(255, 255, 255, 0.5);
+        font-family: "Montserrat", sans-serif;
+        font-size: 16px;
+        font-weight: 400;
+        margin-left: 10px;
+        letter-spacing: 0;
+        line-height: normal;
+        transition: color 0.3s ease;
+      }
+
+      .weui-arrow-filled {
+        height: 24px;
+        width: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        margin-right: 10px;
+        
+        &:hover {
+          transform: scale(1.2);
+        }
+      }
+    }
+  }
+
+  // Conteneur de sous-sections
+  .div-4 {
+    border-radius: 8px;
+    height: auto;
+    position: relative;
+    width: 279px;
+    margin-top: 4px;
+    margin-bottom: 10px;
+
+    .text-wrapper-4 {
+      color: var(--doc-text-color);
+      font-family: "Montserrat", sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      height: 20px;
+      margin-left: 10px;
+      letter-spacing: 0;
+      line-height: normal;
+      position: relative;
+    }
+
+    .img {
+      height: 12px;
+      position: absolute;
+      right: 10px;
+      top: 6px;
+      width: 24px;
+    }
+
+    .overlap-group {
+      height: auto;
+      margin-top: 10px;
+      position: relative;
+      width: 279px;
+      padding-left: 10px;
+      border-left: 2px solid rgba(255, 56, 55, 0.3);
+      margin-left: 10px;
+      
+      .text-wrapper-5, .text-wrapper-6 {
+        color: rgba(255, 255, 255, 0.5);
+        font-family: "Montserrat", sans-serif;
+        font-size: 16px;
+        font-weight: 400;
+        height: 20px;
+        margin-left: 8px;
+        letter-spacing: 0;
+        line-height: normal;
+        position: relative;
+        padding: 5px 0;
+        transition: color 0.3s ease;
+      }
+      
+      .text-wrapper-6 {
+        color: var(--doc-text-color);
+      }
+      
+      .div-wrapper-2, .div-wrapper-3, .div-wrapper-4, .div-wrapper-5 {
+        margin: 4px 0;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        transform: translateX(-10px);
+        opacity: 0;
+        animation: slideIn 0.3s ease forwards;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        
+        @for $i from 2 through 5 {
+          &.div-wrapper-#{$i} {
+            animation-delay: 0.05s * ($i - 1);
+          }
+        }
+        
+        &:hover {
+          transform: translateX(2px);
+          
+          .text-wrapper-5 {
+            color: rgba(255, 255, 255, 0.7);
+          }
+        }
+        
+        &.active {
+          background-color: rgba(255, 56, 55, 0.15);
+          
+          &::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background-color: var(--doc-accent-color);
+            border-radius: 0 2px 2px 0;
+          }
+        }
+      }
+    }
+  }
+
+  .section-container {
+    margin-bottom: 10px;
+    
+    &.expanded {
+      margin-bottom: 15px;
+    }
+
+    &.expanded .div-4 {
+      animation: slideIn 0.3s ease forwards;
+    }
+  }
+}

@@ -1,0 +1,53 @@
+@use '../../../stylesheets/common.scss' as *;
+
+// Variables globales pour la documentation
+:root {
+  --doc-background: #070707;
+  --doc-panel-bg: rgba(18, 18, 18, 0.8);
+  --doc-text-color: #ffffff;
+  --doc-accent-color: #ff3837;
+  --doc-border-color: rgba(255, 255, 255, 0.1);
+}
+
+// Styles de base pour le composant documentation
+#documentation {
+  min-width: 100%;
+  min-height: calc(100vh - 6vh);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--doc-background);
+  color: var(--doc-text-color);
+  position: relative;
+  margin-top: 6vh;
+
+  .doc-container {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    height: calc(100vh - 6vh);
+    overflow: hidden;
+  }
+
+  // Effets de fond
+  &::before,
+  &::after {
+    content: '';
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background-color: var(--doc-accent-color);
+    border-radius: 250px;
+    filter: blur(500px);
+    z-index: 0;
+  }
+
+  &::before {
+    left: -250px;
+    bottom: -250px;
+  }
+
+  &::after {
+    right: -250px;
+    bottom: -250px;
+  }
+}

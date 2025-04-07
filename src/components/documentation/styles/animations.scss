@@ -1,0 +1,59 @@
+// Animations
+
+// Rotation
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Animation de l'effet glow
+@keyframes glow {
+  0% { box-shadow: 0 0 5px rgba(255, 56, 55, 0.5); }
+  50% { box-shadow: 0 0 15px rgba(255, 56, 55, 0.8); }
+  100% { box-shadow: 0 0 5px rgba(255, 56, 55, 0.5); }
+}
+
+// Animation de transition pour le menu des sections
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Classes d'animation
+.spinning-icon {
+  animation: spin 1.5s linear infinite;
+}
+
+.glow-ball {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: #ff3837;
+  border-radius: 50%;
+  filter: blur(5px);
+  animation: glow 2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}

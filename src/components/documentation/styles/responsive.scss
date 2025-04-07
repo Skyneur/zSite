@@ -1,0 +1,200 @@
+@use '../../../stylesheets/common.scss' as *;
+
+// Responsive amélioré
+@media (max-width: 1200px) {
+  #documentation {
+    .doc-container {
+      position: relative;
+    }
+    
+    .left-panel {
+      width: 240px; // Panneau latéral légèrement plus petit
+    }
+  }
+}
+
+@media (max-width: 992px) {
+  #documentation {
+    .doc-container {
+      flex-direction: column;
+      height: auto;
+      overflow: visible;
+    }
+    
+    .left-panel {
+      width: 100%;
+      height: auto;
+      max-height: 300px;
+      border-right: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      
+      .div {
+        margin: 5px 12px;
+        height: 60px;
+        
+        .text-wrapper {
+          font-size: 20px;
+          top: 10px;
+        }
+        
+        .text-wrapper-2 {
+          font-size: 14px;
+          top: 35px;
+        }
+        
+        .mingcute-code-line {
+          height: 40px;
+          width: 40px;
+          top: 10px;
+        }
+      }
+      
+      .rectangle {
+        margin: 0 10px;
+        width: calc(100% - 20px);
+      }
+      
+      .group-2 {
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: wrap;
+        padding: 10px;
+        
+        .div-wrapper, .div-3 {
+          width: auto;
+          padding: 5px 10px;
+          margin-right: 10px;
+          margin-bottom: 10px;
+          background-color: rgba(255, 255, 255, 0.05);
+          border-radius: 4px;
+          
+          &.active {
+            background-color: rgba(255, 56, 55, 0.15);
+          }
+        }
+      }
+    }
+    
+    .doc-content {
+      height: calc(94vh - 300px);
+      
+      .content-frame {
+        padding: 15px;
+        
+        .doc-main {
+          .text-wrapper-3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+          }
+          
+          .text-wrapper-4 {
+            font-size: 22px;
+            margin-top: 30px;
+          }
+          
+          .text-wrapper-5 {
+            font-size: 18px;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  #documentation {
+    margin-top: 8vh; // Navbar plus grande sur mobile
+    
+    .doc-container {
+      height: calc(100vh - 8vh);
+    }
+    
+    .left-panel {
+      max-height: 200px;
+      
+      .div {
+        height: 50px;
+        
+        .text-wrapper {
+          font-size: 18px;
+          left: 60px;
+        }
+        
+        .text-wrapper-2 {
+          font-size: 12px;
+          left: 60px;
+        }
+        
+        .mingcute-code-line {
+          height: 36px;
+          width: 36px;
+        }
+      }
+    }
+    
+    .doc-content {
+      height: calc(100vh - 200px - 8vh);
+      
+      .content-frame {
+        padding: 10px;
+        
+        .breadcrumb {
+          overflow-x: auto;
+          white-space: nowrap;
+          scrollbar-width: none;
+          margin-bottom: 15px;
+          
+          &::-webkit-scrollbar {
+            display: none;
+          }
+        }
+        
+        .doc-main {
+          .text-wrapper-3 {
+            font-size: 24px;
+          }
+          
+          .text-wrapper-4 {
+            font-size: 20px;
+          }
+          
+          .code-block {
+            margin: 15px 0;
+            
+            .local-menu-zui {
+              padding: 10px;
+              font-size: 12px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  #documentation {
+    .left-panel .div {
+      width: calc(100% - 24px);
+      
+      .uil-scroll {
+        right: 10px;
+        left: auto;
+      }
+    }
+    
+    .doc-content .content-frame .doc-main {
+      .text-wrapper-3 {
+        font-size: 22px;
+      }
+      
+      .text-wrapper-4 {
+        font-size: 18px;
+      }
+      
+      .les-notifications-de {
+        font-size: 14px;
+      }
+    }
+  }
+}

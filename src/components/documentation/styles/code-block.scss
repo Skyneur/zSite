@@ -1,0 +1,100 @@
+@use '../../../stylesheets/common.scss' as *;
+@use './animations.scss' as *;
+
+// Style pour les blocs de code
+.code-block {
+  background-color: rgba(30, 30, 30, 0.6);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  .overlap-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    
+    .div-3 {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      
+      .devicon-plain-lua {
+        display: flex;
+        align-items: center;
+      }
+      
+      .text-wrapper-9 {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.7);
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+      }
+    }
+    
+    .clarity-paste-solid {
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.3s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto; /* Assure que c'est à droite */
+      
+      &:hover {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+      
+      &.copied {
+        opacity: 1;
+      }
+    }
+  }
+  
+  .code-content {
+    position: relative;
+    
+    pre {
+      margin: 0 !important;
+      background-color: transparent !important;
+    }
+    
+    code {
+      font-family: 'Menlo', 'Monaco', 'Consolas', 'Courier New', monospace !important;
+      font-size: 0.9rem !important;
+    }
+    
+    .linenumber {
+      opacity: 0.4;
+      min-width: 2rem !important;
+      padding-right: 1rem !important;
+      text-align: right !important;
+    }
+  }
+}
+
+/* Animation de clignotement pour le message "Copié" */
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0; }
+  10%, 90% { opacity: 1; }
+}
+
+.copied-message {
+  animation: fadeInOut 1.5s ease-out;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  pointer-events: none;
+}

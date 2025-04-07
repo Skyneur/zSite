@@ -1,0 +1,34 @@
+.local-menu-zui {
+  .text-wrapper-10 {
+    color: #ff3837; // rouge pour les mots-clés 'local'
+  }
+  
+  .text-wrapper-11 {
+    color: #68d843; // vert pour les fonctions et mots-clés de contrôle de flux
+  }
+  
+  .text-wrapper-7 {
+    color: white; // blanc pour le texte normal
+  }
+  
+  .text-wrapper-comment {
+    color: #6a9955; // vert grisé pour les commentaires
+    font-style: italic;
+  }
+  
+  .text-wrapper-string {
+    color: #ce9178; // orange-rose pour les chaînes
+  }
+  
+  .text-wrapper-number {
+    color: #b5cea8; // vert clair pour les nombres
+  }
+  
+  .text-wrapper-keyword {
+    color: #569cd6; // bleu pour les mots-clés
+  }
+  
+  .text-wrapper-function {
+    color: #dcdcaa; // jaune pour les noms de fonction
+  }
+}
