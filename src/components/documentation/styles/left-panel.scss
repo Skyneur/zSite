@@ -262,6 +262,26 @@
         }
       }
     }
+
+    .div-3 {
+      &.has-active-subsection {
+        background-color: rgba(255, 255, 255, 0.05);
+        
+        .text-wrapper-3 {
+          color: rgba(255, 255, 255, 0.8);
+        }
+        
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 0;
+          height: 100%;
+          width: 1px;
+          background-color: var(--doc-accent-color);
+        }
+      }
+    }
   }
 
   // Conteneur de sous-sections
@@ -372,6 +392,18 @@
 
     &.expanded .div-4 {
       animation: slideIn 0.3s ease forwards;
+    }
+  }
+}
+
+// Breadcrumb styles
+.breadcrumb {
+  .text-wrapper {
+    cursor: pointer;
+    transition: color 0.2s ease;
+    
+    &:hover {
+      color: var(--doc-accent-color);
     }
   }
 }

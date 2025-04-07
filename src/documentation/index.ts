@@ -1,5 +1,5 @@
 import { Documentation } from './types';
-import zUIDocumentation from './docs/zUI';
+import zUIDocumentation from './docs/zUI/zUI';
 import testDocumentation from './docs/template';
 
 // Ajouter ici toutes vos documentations

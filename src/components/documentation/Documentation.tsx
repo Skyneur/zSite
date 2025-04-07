@@ -30,6 +30,7 @@ const Documentation: FC = () => {
   const [selectedDoc, setSelectedDoc] = useState(documentations[0]?.id || '');
   const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
   const [activeSection, setActiveSection] = useState<string>('');
+  const [activeSubsection, setActiveSubsection] = useState<string | null>(null);
   const [docSelectVisible, setDocSelectVisible] = useState(false);
 
   const currentDoc = documentations.find(doc => doc.id === selectedDoc);
@@ -39,11 +40,12 @@ const Documentation: FC = () => {
       const initialExpandedState: { [key: string]: boolean } = {};
       
       currentDoc.sections.forEach(section => {
-        initialExpandedState[section.title] = section.title === 'Thèmes';
+        initialExpandedState[section.title] = true; // Toujours montrer les sous-sections
       });
       
       setExpandedSections(initialExpandedState);
       setActiveSection(currentDoc.sections[0].title);
+      setActiveSubsection(null); // Réinitialiser la sous-section active
     }
   }, [currentDoc]);
 
@@ -55,7 +57,7 @@ const Documentation: FC = () => {
         docContent.scrollTo(0, 0);
       }
     }
-  }, [activeSection]);
+  }, [activeSection, activeSubsection]);
 
   const toggleSection = (sectionTitle: string) => {
     setExpandedSections(prev => ({
@@ -64,12 +66,22 @@ const Documentation: FC = () => {
     }));
   };
 
+  const handleSectionClick = (sectionTitle: string) => {
+    setActiveSection(sectionTitle);
+    setActiveSubsection(null); // Désactiver la sous-section quand on clique sur une section
+  };
+
+  const handleSubsectionClick = (sectionTitle: string, subsectionTitle: string) => {
+    setActiveSection(sectionTitle);
+    setActiveSubsection(subsectionTitle);
+  };
+
   const findActiveSubsection = (section: DocSection): boolean => {
     if (section.title === activeSection) {
       return true;
     }
-    if (section.subsections) {
-      return section.subsections.some(subsection => findActiveSubsection(subsection));
+    if (section.subsections && activeSubsection) {
+      return section.subsections.some(subsection => subsection.title === activeSubsection);
     }
     return false;
   };
@@ -116,19 +128,27 @@ const Documentation: FC = () => {
         <div className="group-2">
           {currentDoc.sections.map((section, index) => {
             const isExpanded = expandedSections[section.title];
-            const isActive = findActiveSubsection(section);
+            const isActive = activeSection === section.title && !activeSubsection;
+            const hasActiveSubsection = section.subsections?.some(sub => sub.title === activeSubsection);
             
             if (section.subsections && section.subsections.length > 0) {
               return (
                 <div className={`section-container ${isExpanded ? 'expanded' : ''}`} key={index}>
                   <div 
-                    className={`div-3 ${isActive ? 'active' : ''}`} 
-                    onClick={() => toggleSection(section.title)}
+                    className={`div-3 ${isActive ? 'active' : ''} ${hasActiveSubsection ? 'has-active-subsection' : ''}`}
+                    onClick={() => {
+                      handleSectionClick(section.title);
+                      // Ne pas fermer automatiquement pour garder les sous-sections visibles
+                    }}
                   >
                     <div className="text-wrapper-3">{section.title}</div>
                     <div 
-                      className="weui-arrow-filled" 
+                      className="weui-arrow-filled"
                       style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSection(section.title);
+                      }}
                     >
                       <ArrowIcon />
                     </div>
@@ -138,13 +158,13 @@ const Documentation: FC = () => {
                     <div className="div-4">
                       <div className="overlap-group">
                         {section.subsections.map((subsection, subIndex) => {
-                          const isSubActive = activeSection === subsection.title;
+                          const isSubActive = activeSubsection === subsection.title;
                           
                           return (
                             <div 
-                              className={`div-wrapper-${subIndex + 2} ${isSubActive ? 'active' : ''}`}
+                              className={`div-wrapper-2 ${isSubActive ? 'active' : ''}`} // Utiliser toujours div-wrapper-2 pour la cohérence
                               key={subIndex}
-                              onClick={() => setActiveSection(subsection.title)}
+                              onClick={() => handleSubsectionClick(section.title, subsection.title)}
                             >
                               <div className={`text-wrapper-${isSubActive ? '6' : '5'}`}>{subsection.title}</div>
                             </div>
@@ -159,9 +179,9 @@ const Documentation: FC = () => {
             
             return (
               <div 
-                className={`div-wrapper ${activeSection === section.title ? 'active' : ''}`}
+                className={`div-wrapper ${isActive ? 'active' : ''}`}
                 key={index}
-                onClick={() => setActiveSection(section.title)}
+                onClick={() => handleSectionClick(section.title)}
               >
                 <div className="text-wrapper-3">{section.title}</div>
               </div>
@@ -286,6 +306,30 @@ const Documentation: FC = () => {
     });
   };
 
+  const getCurrentContent = () => {
+    if (!currentDoc) return null;
+    
+    // Si une sous-section est active, l'afficher
+    if (activeSubsection) {
+      for (const section of currentDoc.sections) {
+        if (section.subsections) {
+          const subsection = section.subsections.find(sub => sub.title === activeSubsection);
+          if (subsection) {
+            return renderSection(subsection, 2);
+          }
+        }
+      }
+    }
+    
+    // Sinon, afficher la section active
+    const section = currentDoc.sections.find(s => s.title === activeSection);
+    if (section) {
+      return renderSection(section, 1);
+    }
+    
+    return null;
+  };
+
   const renderSection = (section: DocSection, level = 1) => {
     const processedContent = typeof section.content === 'string' 
       ? wrapLongBlocks(section.content) 
@@ -301,21 +345,12 @@ const Documentation: FC = () => {
         exit={{ opacity: 0, y: -20 }}
         transition={{ duration: 0.5 }}
       >
-        {level === 1 ? (
-          <motion.h1 
-            className="text-wrapper-3"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-          >{section.title}</motion.h1>
-        ) : (
-          <motion.h2 
-            className="text-wrapper-4"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-          >{section.title}</motion.h2>
-        )}
+        <motion.h1 
+          className="text-wrapper-3"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+        >{section.title}</motion.h1>
         
         <motion.div 
           className="section-content"
@@ -329,8 +364,6 @@ const Documentation: FC = () => {
             processedContent
           )}
         </motion.div>
-        
-        {section.subsections?.map(subsection => renderSection(subsection, level + 1))}
       </motion.div>
     );
   };
@@ -338,10 +371,13 @@ const Documentation: FC = () => {
   const renderBreadcrumb = () => {
     if (!currentDoc) return null;
 
-    const activeSectionObj = currentDoc.sections.find(section => 
-      section.title === activeSection || 
-      section.subsections?.some(sub => sub.title === activeSection)
-    );
+    // Trouver la section parente de la sous-section active
+    let parentSection: DocSection | undefined;
+    if (activeSubsection) {
+      parentSection = currentDoc.sections.find(section => 
+        section.subsections?.some(sub => sub.title === activeSubsection)
+      );
+    }
 
     return (
       <motion.div 
@@ -353,35 +389,26 @@ const Documentation: FC = () => {
         <div className="text-wrapper">{currentDoc.name}</div>
         <div className="weui-arrow-filled"><ArrowIcon /></div>
         
-        {activeSectionObj && activeSectionObj.title !== activeSection && (
-          <AnimatePresence>
-            <motion.div
-              key={activeSectionObj.title}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 10 }}
-              className="text-wrapper"
+        {parentSection && activeSubsection && (
+          <>
+            <div 
+              className="text-wrapper" 
+              onClick={() => parentSection && handleSectionClick(parentSection.title)}
             >
-              {activeSectionObj.title}
-            </motion.div>
-            <motion.div 
-              className="weui-arrow-filled"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-            >
-              <ArrowIcon />
-            </motion.div>
-          </AnimatePresence>
+              {parentSection.title}
+            </div>
+            <div className="weui-arrow-filled"><ArrowIcon /></div>
+          </>
         )}
         
         <motion.div 
           className="text-wrapper-2"
-          key={activeSection}
+          key={activeSubsection || activeSection}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-          {activeSection}
+          {activeSubsection || activeSection}
         </motion.div>
       </motion.div>
     );
@@ -417,30 +444,20 @@ const Documentation: FC = () => {
               
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={activeSection}
+                  key={activeSubsection || activeSection}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.4 }}
                   className="doc-main"
                 >
-                  {currentDoc.sections.map(section => 
-                    (section.title === activeSection || 
-                    section.subsections?.some(sub => sub.title === activeSection)) && 
-                    renderSection(section)
-                  )}
+                  {getCurrentContent()}
                   
-                  {currentDoc.sections.map(section => 
-                    section.subsections?.map(subsection => 
-                      subsection.title === activeSection && renderSection(subsection)
-                    )
-                  )}
-                  
-                  {currentDoc && (
+                  {currentDoc && !activeSubsection && (
                     <DocumentNavigation 
                       currentDoc={currentDoc}
                       activeSection={activeSection}
-                      setActiveSection={setActiveSection}
+                      setActiveSection={handleSectionClick}
                     />
                   )}
                 </motion.div>
