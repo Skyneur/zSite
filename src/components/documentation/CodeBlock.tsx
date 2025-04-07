@@ -1,6 +1,5 @@
-import React, { FC } from 'react';
-import { CodeIcon } from './DocIcons';
-import { FiCopy } from 'react-icons/fi';
+import React, { FC, useState } from 'react';
+import { LuaIcon, CopyIcon } from './DocIcons';
 
 interface CodeBlockProps {
   language: string;
@@ -9,55 +8,49 @@ interface CodeBlockProps {
 }
 
 const CodeBlock: FC<CodeBlockProps> = ({ language, fileName, code }) => {
+  const [copied, setCopied] = useState(false);
+
   const copyToClipboard = () => {
     navigator.clipboard.writeText(code);
+    setCopied(true);
+    
+    // Réinitialiser l'état après 1.5 secondes
+    setTimeout(() => {
+      setCopied(false);
+    }, 1500);
   };
 
-  // Fonction simple pour la coloration syntaxique
-  const formatCode = (code: string, language: string): string => {
-    // Cette fonction est très basique et devrait être remplacée par une bibliothèque de coloration syntaxique
-    // comme prism.js ou highlight.js pour une solution robuste
-    if (language.toLowerCase() === 'lua') {
-      // Coloration simple pour Lua
-      return code
-        .replace(/(local|function|end|if|else|then|for|in|do|return|true|false|nil)/g, '<span class="keyword">$1</span>')
-        .replace(/(".*?")/g, '<span class="string">$1</span>')
-        .replace(/(--.*)/g, '<span class="comment">$1</span>')
-        .replace(/(\w+)(?=\s*[({])/g, '<span class="function">$1</span>');
-    }
-    return code;
+  // Fonction pour formater le code Lua avec les styles existants
+  const formatLuaCode = (code: string): string => {
+    return code
+      .replace(/local/g, '<span class="text-wrapper-10">local</span>')
+      .replace(/CreateMenu/g, '<span class="text-wrapper-11">CreateMenu</span>')
+      .replace(/((?!local|CreateMenu)[\w.]+)/g, '<span class="text-wrapper-7">$1</span>');
   };
 
   return (
     <div className="code-block">
-      <div className="code-header">
-        <div className="language-icon">
-          {language === 'lua' && 
-            <img src="/images/lua-icon.svg" alt="Lua" />
-          }
-        </div>
-        <div className="file-name">{fileName || language}</div>
-        <button className="copy-button" onClick={copyToClipboard}>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+      <div className="overlap-group">
+        <div className="div-3">
+          <div className="devicon-plain-lua">
+            <LuaIcon />
+          </div>
+          <div 
+            className={`clarity-paste-solid ${copied ? 'copied' : ''}`}
+            onClick={copyToClipboard}
           >
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-        </button>
+            <CopyIcon />
+          </div>
+        </div>
+        <div className="text-wrapper-9">{fileName || `${language}.lua`}</div>
       </div>
-      <div className="code-content">
-        <pre>
-          <code dangerouslySetInnerHTML={{ __html: formatCode(code, language) }} />
-        </pre>
-      </div>
+      {language === 'lua' ? (
+        <p className="local-menu-zui" dangerouslySetInnerHTML={{ 
+          __html: formatLuaCode(code)
+        }} />
+      ) : (
+        <p className="local-menu-zui">{code}</p>
+      )}
     </div>
   );
 };

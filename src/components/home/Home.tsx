@@ -40,24 +40,24 @@ interface Review {
 
 const Home: FC<HomeProps> = ({ products }: HomeProps) => {
   const [reviews, setReviews] = useState<Array<Review>>([]);
-  useEffect(() => {
-    const fetchReviews = async () => {
-      const response = await fetch("http://localhost:8080/api/reviews", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      console.log("Response status:", response);
-      const data = await response.json();
-      console.log(data);
-      setReviews(data);
-    };
-    fetchReviews();
-  }, []);
+  // useEffect(() => {
+  //   const fetchReviews = async () => {
+  //     const response = await fetch("http://localhost:8080/api/reviews", {
+  //       method: "GET",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //     });
+  //     if (!response.ok) {
+  //       throw new Error("Network response was not ok");
+  //     }
+  //     console.log("Response status:", response);
+  //     const data = await response.json();
+  //     console.log(data);
+  //     setReviews(data);
+  //   };
+  //   fetchReviews();
+  // }, []);
   return (
     <motion.div
       initial={{ opacity: 0 }}

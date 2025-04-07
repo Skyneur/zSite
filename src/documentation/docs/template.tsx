@@ -40,4 +40,4 @@ print("Installation")
 };
 
 // Ne pas exporter ce template directement, il sert uniquement de modèle
-// export default templateDocumentation;
+export default templateDocumentation;
