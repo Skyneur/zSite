@@ -196,11 +196,18 @@ const Documentation: FC = () => {
     // Liens Markdown [texte](url)
     text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link">$1</a>');
     
-    // Texte en gras
+    // Texte en gras avec **
     text = text.replace(/\*\*(.*?)\*\*/g, '<span class="text-wrapper-6">$1</span>');
     
-    // Texte en italique
+    // Texte en italique avec * et _
     text = text.replace(/\*(.*?)\*/g, '<span class="text-wrapper-8">$1</span>');
+    text = text.replace(/_(.*?)_/g, '<span class="text-wrapper-8">$1</span>');
+    
+    // Code inline avec `
+    text = text.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    
+    // Gérer les lignes tabées (indentées)
+    text = text.replace(/^(\s{2,}|\t)(.+)$/gm, '<div class="tabbed-content">$2</div>');
     
     return text;
   };
@@ -211,6 +218,8 @@ const Documentation: FC = () => {
       const result = [];
       let currentSection = '';
       let inCodeBlock = false;
+      let inQuoteBlock = false;
+      let currentQuote = '';
       
       // Diviser le contenu ligne par ligne
       const lines = content.split('\n');
@@ -218,24 +227,63 @@ const Documentation: FC = () => {
       for (const line of lines) {
         // Vérifier si nous entrons ou sortons d'un bloc de code
         if (line.startsWith('```')) {
+          if (inQuoteBlock) {
+            // Terminer le bloc de citation avant de commencer le bloc de code
+            if (currentQuote.trim() !== '') {
+              result.push(currentQuote.trim());
+            }
+            inQuoteBlock = false;
+            currentQuote = '';
+          }
+          
           inCodeBlock = !inCodeBlock;
           currentSection += line + '\n';
         } 
-        // Si la ligne est vide et que nous ne sommes pas dans un bloc de code, c'est une nouvelle section
-        else if (line.trim() === '' && !inCodeBlock) {
-          if (currentSection.trim() !== '') {
-            result.push(currentSection.trim());
+        // Gérer les lignes de citation
+        else if (line.startsWith('> ') && !inCodeBlock) {
+          if (!inQuoteBlock) {
+            // Commencer un nouveau bloc de citation
+            if (currentSection.trim() !== '') {
+              result.push(currentSection.trim());
+            }
+            currentSection = '';
+            inQuoteBlock = true;
+            currentQuote = '> ' + line.substring(2) + '\n';
+          } else {
+            // Continuer le bloc de citation existant
+            currentQuote += line.substring(2) + '\n';
           }
-          currentSection = '';
+        }
+        // Si la ligne est vide et que nous ne sommes pas dans un bloc de code
+        else if (line.trim() === '' && !inCodeBlock) {
+          if (inQuoteBlock) {
+            // Terminer le bloc de citation
+            if (currentQuote.trim() !== '') {
+              result.push(currentQuote.trim());
+            }
+            inQuoteBlock = false;
+            currentQuote = '';
+          } else {
+            if (currentSection.trim() !== '') {
+              result.push(currentSection.trim());
+            }
+            currentSection = '';
+          }
         } 
         // Sinon, ajouter la ligne à la section en cours
         else {
-          currentSection += line + '\n';
+          if (inQuoteBlock) {
+            currentQuote += line + '\n';
+          } else {
+            currentSection += line + '\n';
+          }
         }
       }
       
-      // Ajouter la dernière section si elle n'est pas vide
-      if (currentSection.trim() !== '') {
+      // Ajouter la dernière section ou citation si elle n'est pas vide
+      if (inQuoteBlock && currentQuote.trim() !== '') {
+        result.push(currentQuote.trim());
+      } else if (currentSection.trim() !== '') {
         result.push(currentSection.trim());
       }
       
@@ -245,6 +293,96 @@ const Documentation: FC = () => {
     const sections = splitSections(content);
     
     return sections.map((section, index) => {
+      // Gérer spécifiquement les listes imbriquées avec '>'
+      if (section.match(/^\s*>/m)) {
+        // Séparer la section en lignes
+        const lines = section.split('\n');
+        let nestedList: Array<{indent: number, type: string, content: string}> = [];
+        let currentIndent = 0;
+        let currentType = '';
+        let currentContent: string[] = []; // Ajout du type explicite ici
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          
+          // Détecter les lignes avec '>' pour les éléments imbriqués
+          if (line.startsWith('> - ')) {
+            // Nouvel élément de liste imbriqué
+            if (currentContent.length > 0) {
+              nestedList.push({
+                indent: currentIndent,
+                type: currentType,
+                content: currentContent.join(' ')
+              });
+              currentContent = [];
+            }
+            currentIndent = 1; // niveau d'imbrication
+            currentType = 'bullet';
+            currentContent = [line.substring(4).trim()]; // supprimer '> - '
+          } 
+          // Continuer le contenu de l'élément actuel
+          else if (line.startsWith('> ')) {
+            if (currentContent.length === 0) {
+              // Début d'un nouvel élément non-liste
+              currentIndent = 0;
+              currentType = 'text';
+            }
+            currentContent.push(line.substring(2).trim()); // supprimer '> '
+          }
+          else if (line.trim() !== '') {
+            // Ligne sans '>' mais pas vide, ajoutez-la au contenu actuel
+            currentContent.push(line.trim());
+          }
+        }
+        
+        // Ajouter le dernier élément s'il existe
+        if (currentContent.length > 0) {
+          nestedList.push({
+            indent: currentIndent,
+            type: currentType,
+            content: currentContent.join(' ')
+          });
+        }
+
+        // Rendu HTML des éléments imbriqués avec la puce (bullet) pour les listes
+        return (
+          <div key={index} className="nested-content">
+            {nestedList.map((item, itemIndex) => {
+              const content = stylizeText(item.content);
+              
+              if (item.type === 'bullet' && item.indent > 0) {
+                return (
+                  <div key={itemIndex} className="tabbed-list-item">
+                    <span className="bullet">•</span>
+                    <span dangerouslySetInnerHTML={{ __html: content }} />
+                  </div>
+                );
+              }
+              
+              return (
+                <p key={itemIndex} className={item.indent > 0 ? 'tabbed-content' : 'normal-content'} 
+                   dangerouslySetInnerHTML={{ __html: content }} />
+              );
+            })}
+          </div>
+        );
+      }
+      
+      // Blocs de citation
+      if (section.startsWith('> ')) {
+        const quoteLines = section.split('\n');
+        // Supprimer complètement les caractères '>' au début de chaque ligne
+        const processedQuote = quoteLines
+          .map(line => line.trim().startsWith('> ') ? line.substring(2).trim() : line.trim())
+          .join('<br/>');
+        
+        return (
+          <blockquote key={index} className="doc-quote" dangerouslySetInnerHTML={{ 
+            __html: stylizeText(processedQuote)
+          }} />
+        );
+      }
+      
       // Titres avec ## (h2)
       if (section.startsWith('##') && !section.startsWith('###')) {
         const title = section.replace(/^##\s+/, '').trim();
