@@ -137,6 +137,51 @@
         color: rgba(255, 255, 255, 0.9);
       }
       
+      h4.text-wrapper-7 {
+        color: rgba(255, 255, 255, 0.9);
+        font-family: "Montserrat", sans-serif;
+        font-size: 18px;
+        font-weight: 500;
+        margin-top: 24px;
+        margin-bottom: 16px;
+        line-height: 1.4;
+        position: relative;
+        
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: -4px;
+          left: 0;
+          width: 16px;
+          height: 1.5px;
+          background-color: rgba(255, 56, 55, 0.6);
+        }
+      }
+      
+      h2, h3, h4, h5, h6 {
+        code.inline-code {
+          font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+          background-color: rgba(255, 56, 55, 0.1);
+          color: #FF3837;
+          padding: 2px 4px;
+          border-radius: 3px;
+          font-size: 0.9em;
+          border: 1px solid rgba(255, 56, 55, 0.2);
+          white-space: nowrap;
+          display: inline;
+        }
+        
+        strong {
+          font-weight: 700;
+          color: white;
+        }
+        
+        em {
+          font-style: italic;
+          color: rgba(255, 255, 255, 0.85);
+        }
+      }
+      
       // Paragraphes
       .les-notifications-de {
         font-size: 16px;

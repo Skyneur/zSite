@@ -119,12 +119,47 @@ const Documentation: FC = () => {
   const handleSectionClick = useCallback((sectionTitle: string) => {
     setActiveSection(sectionTitle);
     setActiveSubsection(null);
-  }, []);
+    
+    // Trouver la section correspondante
+    const section = currentDoc?.sections.find(s => s.title === sectionTitle);
+    
+    // Si la section existe et a des sous-sections, basculer son état d'expansion
+    if (section && section.subsections && section.subsections.length > 0) {
+      setExpandedSections(prev => {
+        const newState = { ...prev };
+        // Fermer toutes les autres sections
+        Object.keys(newState).forEach(key => {
+          if (key !== sectionTitle) newState[key] = false;
+        });
+        // Inverser l'état de la section cliquée
+        newState[sectionTitle] = !prev[sectionTitle];
+        return newState;
+      });
+    } else {
+      // Si la section n'a pas de sous-sections, fermer toutes les sections
+      setExpandedSections(prev => {
+        const newState = { ...prev };
+        Object.keys(newState).forEach(key => {
+          newState[key] = false;
+        });
+        return newState;
+      });
+    }
+  }, [currentDoc]);
 
   // Gestion des clics sur les sous-sections
   const handleSubsectionClick = useCallback((sectionTitle: string, subsectionTitle: string) => {
     setActiveSection(sectionTitle);
     setActiveSubsection(subsectionTitle);
+    
+    // Ouvrir la section parente et fermer les autres
+    setExpandedSections(prev => {
+      const newState = { ...prev };
+      Object.keys(newState).forEach(key => {
+        newState[key] = key === sectionTitle;
+      });
+      return newState;
+    });
   }, []);
 
   // Basculer la visibilité du sélecteur de documentation
@@ -143,6 +178,37 @@ const Documentation: FC = () => {
       setDocSelectVisible(true);
     }
   }, [docSelectVisible]);
+
+  // Ajoutez un nouveau useEffect pour gérer l'ouverture automatique des menus
+  // lorsqu'une section ou sous-section est active
+  useEffect(() => {
+    if (!currentDoc) return;
+    
+    // Créer une copie de l'état actuel
+    const updatedExpandedState = { ...expandedSections };
+    
+    // Parcourir toutes les sections
+    currentDoc.sections.forEach(section => {
+      // Si cette section est la section active et qu'elle a des sous-sections, l'ouvrir
+      if (section.title === activeSection && section.subsections && section.subsections.length > 0) {
+        updatedExpandedState[section.title] = true;
+      } 
+      // Si une sous-section de cette section est active, ouvrir cette section
+      else if (activeSubsection && section.subsections?.some(sub => sub.title === activeSubsection)) {
+        updatedExpandedState[section.title] = true;
+      } 
+      // Sinon, fermer la section (sauf si c'est la section active)
+      else if (section.title !== activeSection) {
+        updatedExpandedState[section.title] = false;
+      }
+    });
+    
+    // Mettre à jour l'état uniquement si quelque chose a changé
+    // pour éviter les rendus inutiles
+    if (JSON.stringify(updatedExpandedState) !== JSON.stringify(expandedSections)) {
+      setExpandedSections(updatedExpandedState);
+    }
+  }, [activeSection, activeSubsection, currentDoc, expandedSections]);
 
   // Rendu du menu gauche
   const renderLeftMenu = () => {
@@ -195,14 +261,15 @@ const Documentation: FC = () => {
             const isActive = activeSection === section.title && !activeSubsection;
             const hasActiveSubsection = section.subsections?.some(sub => sub.title === activeSubsection);
             
-            if (section.subsections && section.subsections.length > 0) {
-              return (
-                <div className={`section-container ${isExpanded ? 'expanded' : ''} ${isClosing ? 'closing' : ''}`} key={index}>
-                  <div 
-                    className={`div-3 ${isActive ? 'active' : ''} ${hasActiveSubsection ? 'has-active-subsection' : ''}`}
-                    onClick={() => handleSectionClick(section.title)}
-                  >
-                    <div className="text-wrapper-3">{section.title}</div>
+            // Un style de base commun pour tous les boutons principaux, qu'ils aient des sous-sections ou non
+            return (
+              <div className={`section-container ${isExpanded ? 'expanded' : ''} ${isClosing ? 'closing' : ''}`} key={index}>
+                <div 
+                  className={`div-3 ${isActive ? 'active' : ''} ${hasActiveSubsection ? 'has-active-subsection' : ''}`}
+                  onClick={() => handleSectionClick(section.title)}
+                >
+                  <div className="text-wrapper-3">{section.title}</div>
+                  {section.subsections && section.subsections.length > 0 && (
                     <div 
                       className="weui-arrow-filled"
                       style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
@@ -213,40 +280,31 @@ const Documentation: FC = () => {
                     >
                       <ArrowIcon />
                     </div>
-                  </div>
-                  
-                  {(isExpanded || isClosing) && section.subsections && (
-                    <div className={`div-4 ${isClosing ? 'closing' : ''}`}>
-                      <div className="overlap-group">
-                        {section.subsections.map((subsection, subIndex) => {
-                          const isSubActive = activeSubsection === subsection.title;
-                          
-                          return (
-                            <div 
-                              className={`div-wrapper-${subIndex + 2} ${isSubActive ? 'active' : ''}`}
-                              key={subIndex}
-                              onClick={() => handleSubsectionClick(section.title, subsection.title)}
-                            >
-                              <div className={`text-wrapper-${isSubActive ? '6' : '5'}`}>
-                                {subsection.title}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
                   )}
                 </div>
-              );
-            }
-            
-            return (
-              <div 
-                className={`div-wrapper ${isActive ? 'active' : ''}`}
-                key={index}
-                onClick={() => handleSectionClick(section.title)}
-              >
-                <div className="text-wrapper-3">{section.title}</div>
+                
+                {/* Affichage conditionnel des sous-sections */}
+                {section.subsections && section.subsections.length > 0 && (isExpanded || isClosing) && (
+                  <div className={`div-4 ${isClosing ? 'closing' : ''}`}>
+                    <div className="overlap-group">
+                      {section.subsections.map((subsection, subIndex) => {
+                        const isSubActive = activeSubsection === subsection.title;
+                        
+                        return (
+                          <div 
+                            className={`div-wrapper-${subIndex + 2} ${isSubActive ? 'active' : ''}`}
+                            key={subIndex}
+                            onClick={() => handleSubsectionClick(section.title, subsection.title)}
+                          >
+                            <div className={`text-wrapper-${isSubActive ? '6' : '5'}`}>
+                              {subsection.title}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -458,14 +516,50 @@ const Documentation: FC = () => {
       
       // Traitement des titres avec ## (h2)
       if (section.startsWith('##') && !section.startsWith('###')) {
-        const title = section.replace(/^##\s+/, '').trim();
-        return <h2 key={index} className="text-wrapper-4">{title}</h2>;
+        const titleContent = section.replace(/^##\s+/, '').trim();
+        // Traitement spécial pour les éléments de formatage dans les titres
+        const styledTitle = titleContent
+          .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>');
+          
+        return (
+          <h2 key={index} className="text-wrapper-4" dangerouslySetInnerHTML={{ 
+            __html: styledTitle 
+          }} />
+        );
       }
       
       // Traitement des titres avec ### (h3)
-      if (section.startsWith('###')) {
-        const title = section.replace(/^###\s+/, '').trim();
-        return <h3 key={index} className="text-wrapper-5">{title}</h3>;
+      if (section.startsWith('###') && !section.startsWith('####')) {
+        const titleContent = section.replace(/^###\s+/, '').trim();
+        // Traitement spécial pour les éléments de formatage dans les titres
+        const styledTitle = titleContent
+          .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>');
+          
+        return (
+          <h3 key={index} className="text-wrapper-5" dangerouslySetInnerHTML={{ 
+            __html: styledTitle 
+          }} />
+        );
+      }
+
+      // Traitement des titres avec #### (h4)
+      if (section.startsWith('####')) {
+        const titleContent = section.replace(/^####\s+/, '').trim();
+        // Traitement spécial pour les éléments de formatage dans les titres
+        const styledTitle = titleContent
+          .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>');
+          
+        return (
+          <h4 key={index} className="text-wrapper-7" dangerouslySetInnerHTML={{ 
+            __html: styledTitle 
+          }} />
+        );
       }
       
       // Traitement des séparateurs horizontaux
@@ -520,7 +614,7 @@ const Documentation: FC = () => {
   // Récupération du contenu actif (section ou sous-section)
   const getCurrentContent = () => {
     if (!currentDoc) return null;
-
+    
     // Si une sous-section est active, l'afficher
     if (activeSubsection) {
       for (const section of currentDoc.sections) {
@@ -532,13 +626,76 @@ const Documentation: FC = () => {
         }
       }
     }
-
-    // Sinon, afficher la section active
+    
+    // Si c'est la section "Items" et qu'aucune sous-section n'est sélectionnée, afficher toutes les sous-sections
     const section = currentDoc.sections.find(s => s.title === activeSection);
     if (section) {
+      if (section.title === "Items" && !activeSubsection && section.subsections) {
+        return (
+          <motion.div
+            className="doc-section"
+            key={section.title}
+            id={`section-${section.title.replace(/\s+/g, '-').toLowerCase()}`}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.5 }}
+          >
+            <motion.h1 
+              className="text-wrapper-3"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+            >{section.title}</motion.h1>
+            
+            <motion.div 
+              className="section-content"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4, duration: 0.6 }}
+            >
+              {typeof section.content === 'string' ? (
+                renderStylizedContent(section.content)
+              ) : (
+                section.content
+              )}
+              
+              <div className="subsections-grid">
+                {section.subsections.map((subsection, index) => (
+                  <motion.div 
+                    className="subsection-card"
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 + index * 0.1 }}
+                    onClick={() => handleSubsectionClick(section.title, subsection.title)}
+                  >
+                    <h3>{subsection.title}</h3>
+                    <p className="subsection-preview">
+                      {typeof subsection.content === 'string' 
+                        ? subsection.content
+                            .replace(/^##.*$/gm, '') // Supprime les titres markdown
+                            .replace(/\*\*/g, '')    // Supprime les caractères de gras
+                            .replace(/`/g, '')       // Supprime les backticks
+                            .split('\n\n')[0]        // Prend seulement le premier paragraphe
+                            .substring(0, 100) + '...'
+                        : 'Cliquez pour voir les détails'}
+                    </p>
+                    <div className="subsection-arrow">
+                      <ArrowIcon />
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        );
+      }
+      
+      // Pour les autres sections, rendu normal
       return renderSection(section, 1);
     }
-
+    
     return null;
   };
 

@@ -27,6 +27,24 @@ Vous pouvez utiliser le format Markdown pour formater votre texte.
       ]
     },
     {
+      title: 'zsz',
+      content: `
+Ceci est l'introduction de votre documentation. 
+Vous pouvez utiliser le format Markdown pour formater votre texte.
+
+## Sous-titre en Markdown
+
+- Liste à puces
+- Autre élément
+      `,
+      subsections: [
+        {
+          title: 'zzz',
+          content: 'Contenu de la sous-section'
+        }
+      ]
+    },
+    {
       title: 'Installation',
       content: `
 \`\`\`lua
