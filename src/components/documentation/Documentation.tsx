@@ -6,6 +6,7 @@ import './Documentation.scss';
 import { CodeIcon, ScrollIcon, ArrowIcon } from './DocIcons';
 import CodeBlock from './CodeBlock';
 import DocumentNavigation from './DocumentNavigation';
+import DocFooter from './DocFooter';
 
 // Ajout de classes spéciales aux blocs de code longs
 const wrapLongBlocks = (content: string) => {
@@ -905,6 +906,9 @@ const Documentation: FC = () => {
                       }}
                     />
                   )}
+                  
+                  {/* Ajout du footer de documentation */}
+                  <DocFooter />
                 </motion.div>
               </AnimatePresence>
             </div>

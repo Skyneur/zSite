@@ -1,0 +1,48 @@
+.doc-footer {
+  width: 100%;
+  padding: 1.5rem 0;
+  margin-top: 2rem;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  
+  .credit-text {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    transition: color 0.3s ease;
+    
+    &:hover {
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .heart {
+      display: inline-block;
+      color: #FF3837;
+      animation: heartbeat 1.5s ease-in-out infinite;
+      margin: 0 3px;
+    }
+  }
+  
+  @keyframes heartbeat {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.15);
+    }
+  }
+}
+
+// Responsive
+@media screen and (max-width: 768px) {
+  .doc-footer {
+    padding: 1rem 0;
+    
+    .credit-text {
+      font-size: 0.8rem;
+    }
+  }
+}
