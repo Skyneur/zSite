@@ -7,6 +7,7 @@ import './stylesheets/App.scss';
 import Navbar from './components/navbar/Navbar';
 import Home from './components/home/Home';
 import Documentation from './components/documentation/Documentation';
+import Page404 from './components/Page404';
 
 const products = [
   {
@@ -49,7 +50,7 @@ const products = [
   },
 ];
 
-const pages = [
+const navPages = [
   {
     name: 'Accueil',
     component: <Home products={products} />,
@@ -67,6 +68,7 @@ const pages = [
 const App: FC = () => {
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [progress, setProgress] = useState<number>(0);
+  const [notFound, setNotFound] = useState<boolean>(false);
 
   useEffect(() => {
     const content = document.getElementById('content');
@@ -84,16 +86,37 @@ const App: FC = () => {
     return () => content.removeEventListener('scroll', updateProgress);
   }, [currentPage]);
 
+  // Récupération de l'URL pour potentiellement afficher la page 404
+  useEffect(() => {
+    const path = window.location.pathname;
+    // Vérifier si le chemin correspond à une de nos pages
+    const pageIndex = navPages.findIndex(page => 
+      path === `/${page.name.toLowerCase()}` || 
+      (path === '/' && page.name === 'Accueil')
+    );
+    
+    if (pageIndex === -1 && path !== '/') {
+      setNotFound(true);
+    } else {
+      setNotFound(false);
+      setCurrentPage(pageIndex !== -1 ? pageIndex : 0);
+    }
+  }, []);
+
   return (
     <div id="app">
-      <Navbar
-        progress={progress}
-        pages={pages}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-      />
+      {!notFound && (
+        <Navbar
+          progress={progress}
+          pages={navPages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+        />
+      )}
       <div id="content">
-        <AnimatePresence>{pages[currentPage].component}</AnimatePresence>
+        <AnimatePresence>
+          {notFound ? <Page404 /> : navPages[currentPage].component}
+        </AnimatePresence>
       </div>
     </div>
   );
