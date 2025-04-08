@@ -302,94 +302,122 @@ ol.doc-list {
   }
 }
 
-// Style pour l'affichage des sous-sections en grille
-.subsections-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
+// Remplacer le style des cartes de sous-sections par cette liste plus compacte
+
+.items-list {
   margin-top: 30px;
   
-  .subsection-card {
-    background-color: rgba(30, 30, 30, 0.6);
-    border: 1px solid rgba(255, 56, 55, 0.2);
-    border-radius: 8px;
-    padding: 20px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-    height: 180px;
+  .item-row {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    background-color: rgba(25, 25, 25, 0.3);
+    border-left: 2px solid rgba(255, 56, 55, 0.3);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
     
     &:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3), 0 0 10px rgba(255, 56, 55, 0.2);
-      background-color: rgba(40, 40, 40, 0.7);
-      border-color: rgba(255, 56, 55, 0.6);
+      background-color: rgba(35, 35, 35, 0.4);
+      border-left-color: rgba(255, 56, 55, 0.8);
+      transform: translateX(3px);
       
-      .subsection-arrow {
-        transform: translateX(5px);
+      .item-arrow {
+        transform: translateX(3px);
+        opacity: 1;
       }
     }
     
-    &::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: linear-gradient(to bottom, transparent, rgba(30, 30, 30, 0.9));
-      pointer-events: none;
-      border-radius: 0 0 8px 8px;
-    }
-    
-    h3 {
-      margin-top: 0;
-      margin-bottom: 10px;
-      font-size: 18px;
-      font-weight: 600;
-      color: white;
-      position: relative;
-      z-index: 2;
-      
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: -5px;
-        left: 0;
-        width: 40px;
-        height: 2px;
-        background-color: #ff3837;
-        border-radius: 1px;
-      }
-    }
-    
-    .subsection-preview {
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 14px;
-      line-height: 1.5;
-      margin-top: 0;
-      flex-grow: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    
-    .subsection-arrow {
-      position: absolute;
-      bottom: 15px;
-      right: 15px;
-      width: 20px;
-      height: 20px;
+    .item-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 3;
-      transition: transform 0.3s ease;
+      background-color: rgba(255, 56, 55, 0.1);
+      border-radius: 50%;
+      margin-right: 14px;
       
       svg {
-        transform: rotate(-45deg);
+        // Styles par défaut pour toutes les icônes
+        width: 18px;
+        height: 18px;
+        
+        // Configuration spécifique pour les icônes SVG
+        path {
+          fill: none;
+          stroke: #FF3837;
+          stroke-width: 1.5;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        
+        // Spécificités pour certaines icônes qui sont en fill plutôt qu'en stroke
+        &.fill-icon path {
+          fill: #FF3837;
+          stroke: none;
+        }
+      }
+    }
+    
+    .item-details {
+      flex: 1;
+      overflow: hidden;
+      
+      h3 {
+        margin: 0 0 4px 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+    
+    .item-arrow {
+      margin-left: 10px;
+      opacity: 0.6;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      
+      svg {
+        width: 16px;
+        height: 16px;
+        transform: rotate(-90deg);
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .items-list {
+    .item-row {
+      padding: 10px;
+      
+      .item-icon {
+        width: 32px;
+        height: 32px;
+        margin-right: 10px;
+      }
+      
+      .item-details {
+        h3 {
+          font-size: 14px;
+        }
+        
+        p {
+          font-size: 12px;
+        }
       }
     }
   }
