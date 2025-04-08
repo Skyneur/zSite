@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import documentations from '../../documentation';
 import { Documentation as DocType, DocSection } from '../../documentation/types';
 import './Documentation.scss';
-import { ArrowIcon, CodeIcon, ScrollIcon } from './DocIcons';
+import { CodeIcon, ScrollIcon, ArrowIcon } from './DocIcons';
 import CodeBlock from './CodeBlock';
 import DocumentNavigation from './DocumentNavigation';
 
@@ -258,11 +258,14 @@ const Documentation: FC = () => {
       <>
         <div className="div">
           <div className="text-wrapper">{currentDoc.name}</div>
-          <div className="text-wrapper-2">v{currentDoc.version}</div>
+          <div className="text-wrapper-2">Version {currentDoc.version}</div>
           <div className="mingcute-code-line">
             <CodeIcon />
           </div>
-          <div className={`uil-scroll ${docSelectExiting ? 'exiting' : ''} ${documentations.length > 1 ? 'has-docs' : ''}`} onClick={toggleDocSelect}>
+          <div 
+            className={`uil-scroll ${currentDoc ? 'has-docs' : ''}`} 
+            onClick={toggleDocSelect}
+          >
             <ScrollIcon />
           </div>
         </div>
@@ -274,6 +277,23 @@ const Documentation: FC = () => {
           transition={{ duration: 0.5, delay: 0.3 }}
         />
         
+        {(docSelectVisible || docSelectExiting) && (
+          <div className={`doc-selector ${docSelectVisible && !docSelectExiting ? 'entering' : 'exiting'}`}>
+            {documentations.map((doc, index) => (
+              <div 
+                key={index}
+                className={`doc-item ${doc.id === selectedDoc ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedDoc(doc.id);
+                  toggleDocSelect(); // Utiliser toggleDocSelect au lieu de setDocSelectVisible(false)
+                }}
+              >
+                <span>{doc.name}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        
         <div className="group-2">
           {currentDoc.sections.map((section, index) => {
             const isExpanded = expandedSections[section.title];
@@ -281,6 +301,7 @@ const Documentation: FC = () => {
             const isActive = activeSection === section.title && !activeSubsection;
             const hasActiveSubsection = section.subsections?.some(sub => sub.title === activeSubsection);
             
+            // Un style de base commun pour tous les boutons principaux, qu'ils aient des sous-sections ou non
             return (
               <div className={`section-container ${isExpanded ? 'expanded' : ''} ${isClosing ? 'closing' : ''}`} key={index}>
                 <div 
