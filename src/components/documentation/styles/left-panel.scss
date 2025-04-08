@@ -1,11 +1,20 @@
 @use '../../../stylesheets/common.scss' as *;
-@use './animations.scss' as *;
 
-// Styles pour le panneau de gauche
+// Variables
+:root {
+  --doc-panel-bg: rgba(18, 18, 18, 0.8);
+  --doc-border-color: rgba(255, 255, 255, 0.1);
+  --doc-accent-color: #FF3837;
+  --doc-text-primary: #FFFFFF;
+  --doc-text-secondary: rgba(255, 255, 255, 0.5);
+}
+
+// Styles pour le panneau de gauche et ses éléments
+
 .left-panel {
   width: 293px;
-  background-color: var(--doc-panel-bg);
-  border-right: 1px solid var(--doc-border-color);
+  background-color: rgba(18, 18, 18, 0.8);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   z-index: 2;
   position: relative;
   height: 100%;
@@ -24,7 +33,7 @@
     border-radius: 5px;
   }
 
-  // En-tête du panneau avec titre et icônes
+  // En-tête du panneau
   .div {
     border-radius: 4px;
     height: 79px;
@@ -35,7 +44,7 @@
     max-width: 276px;
 
     .text-wrapper {
-      color: var(--doc-text-color);
+      color: white;
       font-family: "Montserrat", sans-serif;
       font-size: 24px;
       font-weight: 700;
@@ -70,7 +79,7 @@
 
     .mingcute-code-line {
       background-color: rgba(255, 56, 55, 0.35);
-      border: 0.4px solid var(--doc-accent-color);
+      border: 0.4px solid #ff3837;
       border-radius: 4px;
       height: 48px;
       left: 5px;
@@ -81,11 +90,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      
-      svg {
-        width: 32px;
-        height: 32px;
-      }
     }
 
     .uil-scroll {
@@ -103,11 +107,32 @@
       &:hover {
         transform: scale(1.2);
       }
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 8px;
+        height: 8px;
+        background-color: #ff3837;
+        border-radius: 50%;
+        opacity: 0;
+        transform: scale(0);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 0 5px rgba(255, 56, 55, 0.7);
+      }
+      
+      &.has-docs::after {
+        opacity: 1;
+        transform: scale(1);
+        animation: pulseDot 2s infinite ease-in-out;
+      }
     }
   }
 
   .rectangle {
-    background-color: var(--doc-accent-color);
+    background-color: #ff3837;
     border-radius: 4px;
     height: 2px;
     margin: 0 17px;
@@ -116,27 +141,50 @@
     max-width: 260px;
   }
 
-  // Styles pour le sélecteur de documentation
+  // Sélecteur de documentation
   .doc-selector {
     background-color: rgba(10, 10, 10, 0.95);
-    border-radius: 4px;
-    border: 1px solid var(--doc-border-color);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 56, 55, 0.3);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(255, 56, 55, 0.1);
     margin: 5px 10px;
-    max-height: 200px;
+    max-height: 240px;
     overflow-y: auto;
     overflow-x: hidden;
-    position: relative;
-    z-index: 10;
-    transform: translateY(-10px);
-    animation: scaleIn 0.3s ease forwards;
+    position: absolute;
+    z-index: 100;
+    top: 80px;
+    left: 0;
+    right: 0;
+    
+    &.entering {
+      animation: docSelectorEnter 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+    
+    &.exiting {
+      animation: docSelectorExit 0.3s cubic-bezier(0.25, 0, 0.5, 1) forwards;
+    }
     
     &::-webkit-scrollbar {
       width: 4px;
     }
     
     &::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 56, 55, 0.3);
       border-radius: 4px;
+    }
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: 30px;
+      width: 12px;
+      height: 12px;
+      background-color: rgba(10, 10, 10, 0.95);
+      transform: rotate(45deg);
+      border-top: 1px solid rgba(255, 56, 55, 0.3);
+      border-left: 1px solid rgba(255, 56, 55, 0.3);
     }
     
     .doc-item {
@@ -144,7 +192,11 @@
       cursor: pointer;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       opacity: 0;
+      display: flex;
+      align-items: center;
       animation: fadeIn 0.3s ease forwards;
+      position: relative;
+      padding-left: 30px; // Espace pour l'indicateur
       
       @for $i from 1 through 10 {
         &:nth-child(#{$i}) {
@@ -152,17 +204,32 @@
         }
       }
       
+      // L'indicateur n'apparaît que pour l'élément actif
+      &.active::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #ff3837;
+        position: absolute;
+        left: 12px;
+        box-shadow: 0 0 8px rgba(255, 56, 55, 0.7);
+        animation: pulseDot 2s infinite ease-in-out;
+      }
+      
       span {
         color: rgba(255, 255, 255, 0.7);
         font-family: "Montserrat", sans-serif;
         font-size: 14px;
+        transition: all 0.2s ease;
       }
       
       &:hover {
-        background-color: rgba(255, 255, 255, 0.05);
+        background-color: rgba(255, 56, 55, 0.1);
         
         span {
           color: white;
+          transform: translateX(3px);
         }
       }
       
@@ -171,6 +238,7 @@
         
         span {
           color: white;
+          font-weight: 500;
         }
       }
       
@@ -180,38 +248,25 @@
     }
   }
 
-  // Liste de sections dans le menu
+  // Liste des sections
   .group-2 {
     margin: 20px 7px;
     position: relative;
     width: calc(100% - 14px);
     max-width: 279px;
-    position: relative;
     
-    &::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 1px;
-      height: 100%;
-      background: linear-gradient(to bottom, transparent, rgba(255, 56, 55, 0.2), transparent);
-      pointer-events: none;
-    }
-
-    // Lignes de section (sections principales et sous-sections)
-    .div-2, .div-3, .div-wrapper, .div-wrapper-2, .div-wrapper-3, .div-wrapper-4,
-    .div-wrapper-5, .div-wrapper-6, .div-wrapper-7, .div-wrapper-8, .div-5, .div-6, .div-7 {
+    .div-wrapper, .div-2, .div-3 {
       height: 24px;
       position: relative;
       width: 279px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       cursor: pointer;
       padding: 5px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: background-color 0.3s ease, transform 0.2s ease;
+      transition: all 0.2s ease;
+      border-radius: 4px;
       
       &:hover {
         background-color: rgba(255, 255, 255, 0.05);
@@ -219,10 +274,10 @@
       }
       
       &.active {
-        background-color: rgba(255, 255, 255, 0.05);
+        background-color: rgba(255, 56, 55, 0.15);
         
         .text-wrapper-3 {
-          color: var(--doc-text-color);
+          color: white;
         }
         
         &::before {
@@ -232,8 +287,26 @@
           top: 0;
           height: 100%;
           width: 3px;
-          background-color: var(--doc-accent-color);
+          background-color: #ff3837;
           border-radius: 0 2px 2px 0;
+        }
+      }
+      
+      &.has-active-subsection {
+        background-color: rgba(255, 255, 255, 0.05);
+        
+        .text-wrapper-3 {
+          color: rgba(255, 255, 255, 0.8);
+        }
+        
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 0;
+          height: 100%;
+          width: 2px;
+          background-color: rgba(255, 56, 55, 0.5);
         }
       }
       
@@ -251,117 +324,58 @@
       .weui-arrow-filled {
         height: 24px;
         width: 12px;
+        margin-right: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        margin-right: 10px;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
         
         &:hover {
-          transform: scale(1.2);
-        }
-      }
-    }
-
-    .div-3 {
-      &.has-active-subsection {
-        background-color: rgba(255, 255, 255, 0.05);
-        
-        .text-wrapper-3 {
-          color: rgba(255, 255, 255, 0.8);
-        }
-        
-        &::before {
-          content: '';
-          position: absolute;
-          left: 0;
-          top: 0;
-          height: 100%;
-          width: 1px;
-          background-color: var(--doc-accent-color);
+          color: #ff3837;
         }
       }
     }
   }
 
-  // Conteneur de sous-sections
+  // Sous-sections
   .div-4 {
-    border-radius: 8px;
-    height: auto;
-    position: relative;
-    width: 279px;
-    margin-top: 4px;
-    margin-bottom: 10px;
-
-    .text-wrapper-4 {
-      color: var(--doc-text-color);
-      font-family: "Montserrat", sans-serif;
-      font-size: 16px;
-      font-weight: 400;
-      height: 20px;
-      margin-left: 10px;
-      letter-spacing: 0;
-      line-height: normal;
-      position: relative;
+    margin-left: 15px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    animation: sectionOpen 0.3s ease-out forwards;
+    
+    &.closing {
+      animation: sectionClose 0.3s ease-in forwards;
     }
-
-    .img {
-      height: 12px;
-      position: absolute;
-      right: 10px;
-      top: 6px;
-      width: 24px;
-    }
-
+    
     .overlap-group {
-      height: auto;
-      margin-top: 10px;
-      position: relative;
-      width: 279px;
-      padding-left: 10px;
       border-left: 2px solid rgba(255, 56, 55, 0.3);
-      margin-left: 10px;
+      padding-left: 10px;
       
-      .text-wrapper-5, .text-wrapper-6 {
-        color: rgba(255, 255, 255, 0.5);
-        font-family: "Montserrat", sans-serif;
-        font-size: 16px;
-        font-weight: 400;
-        height: 20px;
-        margin-left: 8px;
-        letter-spacing: 0;
-        line-height: normal;
-        position: relative;
-        padding: 5px 0;
-        transition: color 0.3s ease;
-      }
-      
-      .text-wrapper-6 {
-        color: var(--doc-text-color);
-      }
-      
-      .div-wrapper-2, .div-wrapper-3, .div-wrapper-4, .div-wrapper-5 {
-        margin: 4px 0;
+      [class^="div-wrapper-"] {
+        padding: 5px;
+        margin-bottom: 4px;
         cursor: pointer;
-        padding: 0;
-        display: flex;
-        align-items: center;
-        transform: translateX(-10px);
+        transition: all 0.2s ease;
+        border-radius: 4px;
+        position: relative;
         opacity: 0;
+        transform: translateX(-10px);
         animation: slideIn 0.3s ease forwards;
-        transition: background-color 0.3s ease, transform 0.2s ease;
         
-        @for $i from 2 through 5 {
-          &.div-wrapper-#{$i} {
-            animation-delay: 0.05s * ($i - 1);
+        @for $i from 1 through 10 {
+          &:nth-child(#{$i}) {
+            animation-delay: 0.05s * $i;
           }
         }
         
         &:hover {
+          background-color: rgba(255, 255, 255, 0.05);
           transform: translateX(2px);
           
-          .text-wrapper-5 {
-            color: rgba(255, 255, 255, 0.7);
+          [class^="text-wrapper-"] {
+            color: rgba(255, 255, 255, 0.8);
           }
         }
         
@@ -371,39 +385,165 @@
           &::before {
             content: '';
             position: absolute;
-            left: 0;
+            left: -12px;
             top: 0;
             height: 100%;
-            width: 3px;
-            background-color: var(--doc-accent-color);
-            border-radius: 0 2px 2px 0;
+            width: 2px;
+            background-color: #ff3837;
+            box-shadow: 0 0 8px rgba(255, 56, 55, 0.4);
+            animation: pulseGlow 2s ease-in-out infinite;
           }
+          
+          [class^="text-wrapper-"] {
+            color: white;
+          }
+        }
+        
+        [class^="text-wrapper-"] {
+          color: rgba(255, 255, 255, 0.5);
+          font-family: "Montserrat", sans-serif;
+          font-size: 14px;
+          font-weight: 400;
+          transition: color 0.3s ease;
+          padding-left: 4px;
+        }
+        
+        .text-wrapper-6 {
+          color: white;
         }
       }
     }
   }
 
   .section-container {
-    margin-bottom: 10px;
-    
-    &.expanded {
-      margin-bottom: 15px;
-    }
-
     &.expanded .div-4 {
-      animation: slideIn 0.3s ease forwards;
+      animation: fadeIn 0.3s ease forwards;
+    }
+    
+    &.expanded .weui-arrow-filled {
+      transform: rotate(90deg) !important;
+    }
+    
+    &.closing .weui-arrow-filled {
+      transform: rotate(0deg) !important;
     }
   }
 }
 
-// Breadcrumb styles
-.breadcrumb {
-  .text-wrapper {
+// Styles spécifiques pour s'assurer que les flèches d'expansion s'affichent correctement
+.div-3 {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 2px 5px !important;
+  
+  .text-wrapper-3 {
+    flex: 1;
+  }
+  
+  .weui-arrow-filled {
+    margin-right: 5px;
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition: transform 0.3s ease;
     
     &:hover {
-      color: var(--doc-accent-color);
+      opacity: 0.8;
     }
+  }
+}
+
+// Style pour montrer clairement quelles sections ont des sous-sections
+.section-container {
+  margin-bottom: 5px;
+  
+  &.expanded .div-3 {
+    margin-bottom: 2px;
+  }
+}
+
+// Styles pour le breadcrumb
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  
+  .text-wrapper, .text-wrapper-2 {
+    color: rgba(255, 255, 255, 0.5);
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    
+    &.clickable {
+      cursor: pointer;
+      transition: color 0.2s ease;
+      
+      &:hover {
+        color: #ff3837;
+      }
+    }
+  }
+  
+  .text-wrapper-2 {
+    color: white;
+  }
+  
+  .weui-arrow-filled {
+    height: 24px;
+    width: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    svg {
+      transform: rotate(90deg);
+    }
+  }
+}
+
+// Ajoutez ces animations au fichier animations.scss
+@keyframes docSelectorEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes docSelectorExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 5px rgba(255, 56, 55, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 10px rgba(255, 56, 55, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 5px rgba(255, 56, 55, 0.4);
+  }
+}
+
+@keyframes pulseDot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 56, 55, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(255, 56, 55, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 56, 55, 0);
   }
 }

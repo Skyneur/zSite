@@ -1,35 +1,42 @@
 @use '../../../stylesheets/common.scss' as *;
 @use './animations.scss' as *;
 
+// Variables
+:root {
+  --doc-text-color: #FFFFFF;
+  --doc-background: #070707;
+  --doc-accent-color: #FF3837;
+}
+
 // Styles pour le contenu principal
 .doc-content {
   flex: 1;
-  padding: 40px;
   overflow-y: auto;
-  max-width: calc(100% - 280px); // Limiter la largeur maximale
-  box-sizing: border-box;
   overflow-x: hidden;
   position: relative;
   z-index: 1;
   height: 100%;
-  opacity: 0;
-  animation: fadeIn 0.7s ease forwards;
-  animation-delay: 0.2s;
   
   &::-webkit-scrollbar {
-    width: 5px;
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
   }
   
   &::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.2);
-    border-radius: 5px;
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 56, 55, 0.3);
   }
 
   .content-frame {
-    box-sizing: border-box;
     padding: 25px;
     position: relative;
-    width: 100%;
     max-width: 900px;
     margin: 0 auto;
     
@@ -38,21 +45,15 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 20px;
+      margin-bottom: 30px;
       flex-wrap: wrap; // Permet au fil d'Ariane de s'adapter sur petit écran
       
       .text-wrapper, .text-wrapper-2 {
-        opacity: 0;
-        animation: fadeIn 0.5s ease forwards;
-        transition: color 0.3s ease;
+        transition: color 0.3s ease, transform 0.3s ease;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         max-width: 200px;
-        
-        &:hover {
-          color: var(--doc-accent-color);
-        }
       }
       
       .text-wrapper {
@@ -60,7 +61,13 @@
         font-family: "Montserrat", sans-serif;
         font-size: 14px;
         font-weight: 400;
+        cursor: pointer;
         animation-delay: 0.1s;
+        
+        &:hover {
+          color: var(--doc-accent-color);
+          transform: translateX(-2px);
+        }
       }
       
       .weui-arrow-filled {
@@ -79,13 +86,15 @@
         color: var(--doc-text-color);
         font-family: "Montserrat", sans-serif;
         font-size: 14px;
-        font-weight: 400;
+        font-weight: 600;
         animation-delay: 0.3s;
       }
     }
     
-    // Contenu principal
     .doc-main {
+      color: white;
+      font-family: "Montserrat", sans-serif;
+      
       position: relative;
       overflow: visible;
       width: 100%;
@@ -106,81 +115,57 @@
         overflow-x: auto; // Permet le défilement horizontal pour les blocs de code
       }
       
-      img {
-        max-width: 100%;
-        height: auto;
-        border-radius: 4px;
-        margin: 20px 0;
-        border: 1px solid var(--doc-border-color);
-        transform: scale(0.98);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        opacity: 0;
-        animation: fadeIn 0.5s ease forwards;
-        animation-delay: 0.5s;
-        
-        &:hover {
-          transform: scale(1);
-          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        }
-      }
-      
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 20px;
-        overflow-x: auto;
-        display: block; // Pour permettre le défilement sur mobile
-      }
-      
       // Titres
       .text-wrapper-3 {
-        color: var(--doc-text-color);
-        font-family: "Montserrat", sans-serif;
-        font-size: 48px;
+        font-size: 32px;
         font-weight: 700;
-        margin-bottom: 30px;
-        opacity: 0;
-        animation: fadeIn 0.5s ease forwards;
-        animation-delay: 0.1s;
+        margin-bottom: 25px;
+        color: white;
       }
       
       .text-wrapper-4 {
-        color: var(--doc-text-color);
-        font-family: "Montserrat", sans-serif;
-        font-size: 32px;
-        font-weight: 700;
-        margin-top: 40px;
-        margin-bottom: 20px;
-        opacity: 0;
-        animation: fadeIn 0.5s ease forwards;
-        animation-delay: 0.2s;
+        font-size: 24px;
+        font-weight: 600;
+        margin: 40px 0 20px;
+        color: white;
       }
       
       .text-wrapper-5 {
-        color: var(--doc-text-color);
-        font-family: "Montserrat", sans-serif;
         font-size: 20px;
-        font-weight: 700;
-        margin-top: 30px;
-        margin-bottom: 15px;
-        opacity: 0;
-        animation: fadeIn 0.5s ease forwards;
-        animation-delay: 0.3s;
-        transition: color 0.3s ease;
+        font-weight: 600;
+        margin: 30px 0 15px;
+        color: rgba(255, 255, 255, 0.9);
       }
       
       // Paragraphes
       .les-notifications-de {
-        color: var(--doc-text-color);
-        font-family: "Montserrat", sans-serif;
         font-size: 16px;
-        font-weight: 400;
         line-height: 1.6;
-        margin-bottom: 20px;
-        white-space: pre-line;
-        opacity: 0;
-        animation: fadeIn 0.5s ease forwards;
-        animation-delay: 0.4s;
+        margin-bottom: 15px;
+        color: rgba(255, 255, 255, 0.8);
+        
+        .span {
+          color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .text-wrapper-6 {
+          font-weight: 700;
+          color: white;
+        }
+        
+        .text-wrapper-8 {
+          font-style: italic;
+          color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .inline-code {
+          background-color: rgba(255, 56, 55, 0.1);
+          border-radius: 4px;
+          padding: 2px 6px;
+          font-family: "Cascadia Code", "Consolas", monospace;
+          font-size: 14px;
+          color: #ff7e7d;
+        }
       }
       
       .span {
@@ -193,8 +178,48 @@
       }
       
       .text-wrapper-8 {
-        color: var(--doc-accent-color);
         font-style: italic;
+        color: var(--doc-accent-color);
+      }
+      
+      // Code inline
+      .inline-code {
+        background-color: rgba(255, 56, 55, 0.1);
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-family: "Cascadia Code", "Consolas", monospace;
+        font-size: 14px;
+        color: #ff7e7d;
+      }
+      
+      // Liens
+      .doc-link {
+        color: #ff3837;
+        text-decoration: none;
+        position: relative;
+        
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: -2px;
+          left: 0;
+          width: 0;
+          height: 1px;
+          background-color: #ff3837;
+          transition: width 0.3s ease;
+        }
+        
+        &:hover::after {
+          width: 100%;
+        }
+      }
+      
+      // Séparateurs
+      .doc-separator {
+        border: 0;
+        height: 1px;
+        background: linear-gradient(to right, transparent, rgba(255, 56, 55, 0.5), transparent);
+        margin: 25px 0;
       }
       
       // Listes
@@ -203,13 +228,53 @@
         animation: fadeIn 0.5s ease forwards;
         animation-delay: 0.5s;
       }
+      
+      .doc-list {
+        margin: 15px 0 25px 20px;
+        padding-left: 10px;
+        
+        .doc-list-item {
+          margin-bottom: 10px;
+          position: relative;
+          padding-left: 15px;
+          
+          &::before {
+            content: "•";
+            color: #ff3837;
+            position: absolute;
+            left: -5px;
+          }
+        }
+      }
+      
+      // Images
+      img {
+        max-width: 100%;
+        border-radius: 8px;
+        margin: 20px 0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        
+        &:hover {
+          transform: scale(1.01);
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+      }
+      
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        display: block; // Pour permettre le défilement sur mobile
+      }
     }
     
     .no-doc-selected {
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 100%;
+      height: 300px;
       
       h2 {
         color: rgba(255, 255, 255, 0.5);

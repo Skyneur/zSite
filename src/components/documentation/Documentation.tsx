@@ -1,20 +1,19 @@
-import React, { FC, useState, useEffect } from 'react';
+import React, { FC, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import documentations from '../../documentation';
-import { DocSection } from '../../documentation/types';
+import { Documentation as DocType, DocSection } from '../../documentation/types';
 import './Documentation.scss';
 import { CodeIcon, ScrollIcon, ArrowIcon } from './DocIcons';
 import CodeBlock from './CodeBlock';
 import DocumentNavigation from './DocumentNavigation';
 
-// Ajoutez cette fonction pour détecter les appareils mobiles
+// Détection des appareils mobiles
 const isMobile = () => {
   return window.innerWidth <= 768;
 };
 
-// Ajoutez cette fonction près du début du fichier, après les imports
+// Ajout de classes spéciales aux blocs de code longs
 const wrapLongBlocks = (content: string) => {
-  // Ajouter des classes spéciales aux blocs de code particulièrement longs
   return content.replace(
     /```(lua|bash)([\s\S]*?)```/g, 
     (match, language, code) => {
@@ -27,14 +26,17 @@ const wrapLongBlocks = (content: string) => {
 };
 
 const Documentation: FC = () => {
-  const [selectedDoc, setSelectedDoc] = useState(documentations[0]?.id || '');
+  const [selectedDoc, setSelectedDoc] = useState<string>(documentations[0]?.id || '');
   const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
+  const [closingSections, setClosingSections] = useState<{ [key: string]: boolean }>({});
   const [activeSection, setActiveSection] = useState<string>('');
   const [activeSubsection, setActiveSubsection] = useState<string | null>(null);
-  const [docSelectVisible, setDocSelectVisible] = useState(false);
+  const [docSelectVisible, setDocSelectVisible] = useState<boolean>(false);
+  const [docSelectExiting, setDocSelectExiting] = useState<boolean>(false);
 
   const currentDoc = documentations.find(doc => doc.id === selectedDoc);
 
+  // Initialisation des sections à l'ouverture d'une documentation
   useEffect(() => {
     if (currentDoc && currentDoc.sections.length > 0) {
       const initialExpandedState: { [key: string]: boolean } = {};
@@ -45,12 +47,12 @@ const Documentation: FC = () => {
       
       setExpandedSections(initialExpandedState);
       setActiveSection(currentDoc.sections[0].title);
-      setActiveSubsection(null); // Réinitialiser la sous-section active
+      setActiveSubsection(null);
     }
   }, [currentDoc]);
 
+  // Ajustement du scroll lors du changement de section
   useEffect(() => {
-    // Ajuster le scroll au changement de section sur mobile
     if (isMobile()) {
       const docContent = document.querySelector('.doc-content');
       if (docContent) {
@@ -59,64 +61,102 @@ const Documentation: FC = () => {
     }
   }, [activeSection, activeSubsection]);
 
-  const toggleSection = (sectionTitle: string) => {
-    setExpandedSections(prev => ({
-      ...prev,
-      [sectionTitle]: !prev[sectionTitle]
-    }));
-  };
+  // Basculer l'expansion d'une section
+  const toggleSection = useCallback((sectionTitle: string) => {
+    if (expandedSections[sectionTitle]) {
+      // Si on ferme la section, on définit d'abord l'état de fermeture
+      setClosingSections(prev => ({
+        ...prev,
+        [sectionTitle]: true
+      }));
+      
+      // Puis on utilise un timeout pour réellement fermer après l'animation
+      setTimeout(() => {
+        setExpandedSections(prev => ({
+          ...prev,
+          [sectionTitle]: false
+        }));
+        
+        // Réinitialiser l'état de fermeture
+        setClosingSections(prev => ({
+          ...prev,
+          [sectionTitle]: false
+        }));
+      }, 300); // Correspond à la durée de l'animation
+    } else {
+      // Si on ouvre la section, c'est instantané
+      setExpandedSections(prev => ({
+        ...prev,
+        [sectionTitle]: true
+      }));
+    }
+  }, [expandedSections]);
 
-  const handleSectionClick = (sectionTitle: string) => {
+  // Gestion des clics sur les sections
+  const handleSectionClick = useCallback((sectionTitle: string) => {
     setActiveSection(sectionTitle);
-    setActiveSubsection(null); // Désactiver la sous-section quand on clique sur une section
-  };
+    setActiveSubsection(null);
+  }, []);
 
-  const handleSubsectionClick = (sectionTitle: string, subsectionTitle: string) => {
+  // Gestion des clics sur les sous-sections
+  const handleSubsectionClick = useCallback((sectionTitle: string, subsectionTitle: string) => {
     setActiveSection(sectionTitle);
     setActiveSubsection(subsectionTitle);
-  };
+  }, []);
 
-  const findActiveSubsection = (section: DocSection): boolean => {
-    if (section.title === activeSection) {
-      return true;
+  // Basculer la visibilité du sélecteur de documentation
+  const toggleDocSelect = useCallback(() => {
+    if (docSelectVisible) {
+      // Si le sélecteur est visible, on commence l'animation de sortie
+      setDocSelectExiting(true);
+      
+      // Puis on le cache réellement après l'animation
+      setTimeout(() => {
+        setDocSelectVisible(false);
+        setDocSelectExiting(false);
+      }, 300); // Durée de l'animation
+    } else {
+      // Si le sélecteur est caché, on l'affiche immédiatement
+      setDocSelectVisible(true);
     }
-    if (section.subsections && activeSubsection) {
-      return section.subsections.some(subsection => subsection.title === activeSubsection);
-    }
-    return false;
-  };
+  }, [docSelectVisible]);
 
-  const toggleDocSelect = () => {
-    setDocSelectVisible(!docSelectVisible);
-  };
-
+  // Rendu du menu gauche
   const renderLeftMenu = () => {
     if (!currentDoc) return null;
 
     return (
-      <div className="frame left-panel">
+      <>
         <div className="div">
           <div className="text-wrapper">{currentDoc.name}</div>
           <div className="text-wrapper-2">Version {currentDoc.version}</div>
           <div className="mingcute-code-line">
             <CodeIcon />
           </div>
-          <div className="uil-scroll" onClick={toggleDocSelect}>
+          <div 
+            className={`uil-scroll ${currentDoc ? 'has-docs' : ''}`} 
+            onClick={toggleDocSelect}
+          >
             <ScrollIcon />
           </div>
         </div>
         
-        <div className="rectangle" />
+        <motion.div 
+          className="rectangle"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        />
         
-        {docSelectVisible && (
-          <div className="doc-selector">
-            {documentations.map(doc => (
+        {(docSelectVisible || docSelectExiting) && (
+          <div className={`doc-selector ${docSelectVisible && !docSelectExiting ? 'entering' : 'exiting'}`}>
+            {documentations.map((doc, index) => (
               <div 
-                key={doc.id} 
+                key={index}
                 className={`doc-item ${doc.id === selectedDoc ? 'active' : ''}`}
                 onClick={() => {
                   setSelectedDoc(doc.id);
-                  setDocSelectVisible(false);
+                  toggleDocSelect(); // Utiliser toggleDocSelect au lieu de setDocSelectVisible(false)
                 }}
               >
                 <span>{doc.name}</span>
@@ -128,18 +168,16 @@ const Documentation: FC = () => {
         <div className="group-2">
           {currentDoc.sections.map((section, index) => {
             const isExpanded = expandedSections[section.title];
+            const isClosing = closingSections[section.title];
             const isActive = activeSection === section.title && !activeSubsection;
             const hasActiveSubsection = section.subsections?.some(sub => sub.title === activeSubsection);
             
             if (section.subsections && section.subsections.length > 0) {
               return (
-                <div className={`section-container ${isExpanded ? 'expanded' : ''}`} key={index}>
+                <div className={`section-container ${isExpanded ? 'expanded' : ''} ${isClosing ? 'closing' : ''}`} key={index}>
                   <div 
                     className={`div-3 ${isActive ? 'active' : ''} ${hasActiveSubsection ? 'has-active-subsection' : ''}`}
-                    onClick={() => {
-                      handleSectionClick(section.title);
-                      // Ne pas fermer automatiquement pour garder les sous-sections visibles
-                    }}
+                    onClick={() => handleSectionClick(section.title)}
                   >
                     <div className="text-wrapper-3">{section.title}</div>
                     <div 
@@ -154,19 +192,21 @@ const Documentation: FC = () => {
                     </div>
                   </div>
                   
-                  {isExpanded && section.subsections && (
-                    <div className="div-4">
+                  {(isExpanded || isClosing) && section.subsections && (
+                    <div className={`div-4 ${isClosing ? 'closing' : ''}`}>
                       <div className="overlap-group">
                         {section.subsections.map((subsection, subIndex) => {
                           const isSubActive = activeSubsection === subsection.title;
                           
                           return (
                             <div 
-                              className={`div-wrapper-2 ${isSubActive ? 'active' : ''}`} // Utiliser toujours div-wrapper-2 pour la cohérence
+                              className={`div-wrapper-${subIndex + 2} ${isSubActive ? 'active' : ''}`}
                               key={subIndex}
                               onClick={() => handleSubsectionClick(section.title, subsection.title)}
                             >
-                              <div className={`text-wrapper-${isSubActive ? '6' : '5'}`}>{subsection.title}</div>
+                              <div className={`text-wrapper-${isSubActive ? '6' : '5'}`}>
+                                {subsection.title}
+                              </div>
                             </div>
                           );
                         })}
@@ -188,38 +228,35 @@ const Documentation: FC = () => {
             );
           })}
         </div>
-      </div>
+      </>
     );
   };
 
+  // Stylisation du texte dans le contenu
   const stylizeText = (text: string) => {
     // Liens Markdown [texte](url)
     text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link">$1</a>');
     
-    // Texte en gras avec **
+    // Texte en gras
     text = text.replace(/\*\*(.*?)\*\*/g, '<span class="text-wrapper-6">$1</span>');
     
-    // Texte en italique avec * et _
+    // Texte en italique
     text = text.replace(/\*(.*?)\*/g, '<span class="text-wrapper-8">$1</span>');
     text = text.replace(/_(.*?)_/g, '<span class="text-wrapper-8">$1</span>');
     
-    // Code inline avec `
+    // Code inline
     text = text.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-    
-    // Gérer les lignes tabées (indentées)
-    text = text.replace(/^(\s{2,}|\t)(.+)$/gm, '<div class="tabbed-content">$2</div>');
     
     return text;
   };
 
+  // Rendu du contenu stylisé
   const renderStylizedContent = (content: string) => {
-    // Divisez le contenu en sections tout en préservant les blocs de code et autres éléments
+    // Division du contenu en sections
     const splitSections = (content: string) => {
       const result = [];
       let currentSection = '';
       let inCodeBlock = false;
-      let inQuoteBlock = false;
-      let currentQuote = '';
       
       // Diviser le contenu ligne par ligne
       const lines = content.split('\n');
@@ -227,63 +264,24 @@ const Documentation: FC = () => {
       for (const line of lines) {
         // Vérifier si nous entrons ou sortons d'un bloc de code
         if (line.startsWith('```')) {
-          if (inQuoteBlock) {
-            // Terminer le bloc de citation avant de commencer le bloc de code
-            if (currentQuote.trim() !== '') {
-              result.push(currentQuote.trim());
-            }
-            inQuoteBlock = false;
-            currentQuote = '';
-          }
-          
           inCodeBlock = !inCodeBlock;
           currentSection += line + '\n';
         } 
-        // Gérer les lignes de citation
-        else if (line.startsWith('> ') && !inCodeBlock) {
-          if (!inQuoteBlock) {
-            // Commencer un nouveau bloc de citation
-            if (currentSection.trim() !== '') {
-              result.push(currentSection.trim());
-            }
-            currentSection = '';
-            inQuoteBlock = true;
-            currentQuote = '> ' + line.substring(2) + '\n';
-          } else {
-            // Continuer le bloc de citation existant
-            currentQuote += line.substring(2) + '\n';
-          }
-        }
-        // Si la ligne est vide et que nous ne sommes pas dans un bloc de code
+        // Si la ligne est vide et que nous ne sommes pas dans un bloc de code, c'est une nouvelle section
         else if (line.trim() === '' && !inCodeBlock) {
-          if (inQuoteBlock) {
-            // Terminer le bloc de citation
-            if (currentQuote.trim() !== '') {
-              result.push(currentQuote.trim());
-            }
-            inQuoteBlock = false;
-            currentQuote = '';
-          } else {
-            if (currentSection.trim() !== '') {
-              result.push(currentSection.trim());
-            }
-            currentSection = '';
+          if (currentSection.trim() !== '') {
+            result.push(currentSection.trim());
           }
+          currentSection = '';
         } 
         // Sinon, ajouter la ligne à la section en cours
         else {
-          if (inQuoteBlock) {
-            currentQuote += line + '\n';
-          } else {
-            currentSection += line + '\n';
-          }
+          currentSection += line + '\n';
         }
       }
       
-      // Ajouter la dernière section ou citation si elle n'est pas vide
-      if (inQuoteBlock && currentQuote.trim() !== '') {
-        result.push(currentQuote.trim());
-      } else if (currentSection.trim() !== '') {
+      // Ajouter la dernière section si elle n'est pas vide
+      if (currentSection.trim() !== '') {
         result.push(currentSection.trim());
       }
       
@@ -293,114 +291,121 @@ const Documentation: FC = () => {
     const sections = splitSections(content);
     
     return sections.map((section, index) => {
-      // Gérer spécifiquement les listes imbriquées avec '>'
+      // Gérer les sections avec des listes imbriquées et des tabulations (commençant par >)
       if (section.match(/^\s*>/m)) {
-        // Séparer la section en lignes
+        // Séparation des lignes
         const lines = section.split('\n');
-        let nestedList: Array<{indent: number, type: string, content: string}> = [];
-        let currentIndent = 0;
-        let currentType = '';
-        let currentContent: string[] = []; // Ajout du type explicite ici
-
+        
+        // Structure pour contenir nos éléments imbriqués
+        const nestedContent = [];
+        
+        // Variables pour construire la structure imbriquée
+        let currentNestingLevel = 0;
+        let currentItem = null;
+        
         for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
+          const line = lines[i];
           
-          // Détecter les lignes avec '>' pour les éléments imbriqués
-          if (line.startsWith('> - ')) {
-            // Nouvel élément de liste imbriqué
-            if (currentContent.length > 0) {
-              nestedList.push({
-                indent: currentIndent,
-                type: currentType,
-                content: currentContent.join(' ')
-              });
-              currentContent = [];
+          // Ligne commençant par "> - " (élément de liste imbriqué)
+          if (line.trim().startsWith('> - ')) {
+            // Si on avait déjà un item en cours, on le sauvegarde
+            if (currentItem) {
+              nestedContent.push(currentItem);
             }
-            currentIndent = 1; // niveau d'imbrication
-            currentType = 'bullet';
-            currentContent = [line.substring(4).trim()]; // supprimer '> - '
-          } 
-          // Continuer le contenu de l'élément actuel
-          else if (line.startsWith('> ')) {
-            if (currentContent.length === 0) {
-              // Début d'un nouvel élément non-liste
-              currentIndent = 0;
-              currentType = 'text';
-            }
-            currentContent.push(line.substring(2).trim()); // supprimer '> '
+            
+            // Créer un nouvel élément de liste
+            currentItem = {
+              type: 'list-item',
+              content: line.trim().replace(/^> - /, ''),
+              level: 1
+            };
           }
+          // Ligne commençant simplement par ">" (texte indenté)
+          else if (line.trim().startsWith('> ')) {
+            const textContent = line.trim().replace(/^> /, '');
+            
+            // Si on a déjà un item en cours, on ajoute à son contenu
+            if (currentItem) {
+              currentItem.content += ' ' + textContent;
+            } else {
+              // Sinon on crée un nouvel item
+              currentItem = {
+                type: 'tabbed-text',
+                content: textContent,
+                level: 1
+              };
+            }
+          }
+          // Ligne normale (qui n'est pas une indentation)
           else if (line.trim() !== '') {
-            // Ligne sans '>' mais pas vide, ajoutez-la au contenu actuel
-            currentContent.push(line.trim());
+            // Si on avait un item en cours, on le sauvegarde
+            if (currentItem) {
+              nestedContent.push(currentItem);
+              currentItem = null;
+            }
+            
+            // Ajouter la ligne comme un élément normal
+            nestedContent.push({
+              type: 'text',
+              content: line.trim(),
+              level: 0
+            });
           }
         }
         
-        // Ajouter le dernier élément s'il existe
-        if (currentContent.length > 0) {
-          nestedList.push({
-            indent: currentIndent,
-            type: currentType,
-            content: currentContent.join(' ')
-          });
+        // Ne pas oublier le dernier élément s'il existe
+        if (currentItem) {
+          nestedContent.push(currentItem);
         }
-
-        // Rendu HTML des éléments imbriqués avec la puce (bullet) pour les listes
+        
+        // Restituer la structure
         return (
-          <div key={index} className="nested-content">
-            {nestedList.map((item, itemIndex) => {
-              const content = stylizeText(item.content);
+          <div key={index} className="tabbed-content-container">
+            {nestedContent.map((item, itemIndex) => {
+              // Styliser le contenu du texte
+              const styledContent = stylizeText(item.content);
               
-              if (item.type === 'bullet' && item.indent > 0) {
+              if (item.type === 'list-item') {
                 return (
                   <div key={itemIndex} className="tabbed-list-item">
                     <span className="bullet">•</span>
-                    <span dangerouslySetInnerHTML={{ __html: content }} />
+                    <span dangerouslySetInnerHTML={{ __html: styledContent }} />
                   </div>
                 );
+              } else if (item.type === 'tabbed-text') {
+                return (
+                  <div key={itemIndex} className="tabbed-text">
+                    <span dangerouslySetInnerHTML={{ __html: styledContent }} />
+                  </div>
+                );
+              } else {
+                return (
+                  <p key={itemIndex} className="normal-text" dangerouslySetInnerHTML={{ __html: styledContent }} />
+                );
               }
-              
-              return (
-                <p key={itemIndex} className={item.indent > 0 ? 'tabbed-content' : 'normal-content'} 
-                   dangerouslySetInnerHTML={{ __html: content }} />
-              );
             })}
           </div>
         );
       }
       
-      // Blocs de citation
-      if (section.startsWith('> ')) {
-        const quoteLines = section.split('\n');
-        // Supprimer complètement les caractères '>' au début de chaque ligne
-        const processedQuote = quoteLines
-          .map(line => line.trim().startsWith('> ') ? line.substring(2).trim() : line.trim())
-          .join('<br/>');
-        
-        return (
-          <blockquote key={index} className="doc-quote" dangerouslySetInnerHTML={{ 
-            __html: stylizeText(processedQuote)
-          }} />
-        );
-      }
-      
-      // Titres avec ## (h2)
+      // Traitement des titres avec ## (h2)
       if (section.startsWith('##') && !section.startsWith('###')) {
         const title = section.replace(/^##\s+/, '').trim();
         return <h2 key={index} className="text-wrapper-4">{title}</h2>;
       }
       
-      // Titres avec ### (h3)
+      // Traitement des titres avec ### (h3)
       if (section.startsWith('###')) {
         const title = section.replace(/^###\s+/, '').trim();
         return <h3 key={index} className="text-wrapper-5">{title}</h3>;
       }
       
-      // Séparateurs horizontaux
+      // Traitement des séparateurs horizontaux
       if (section.trim() === '---') {
         return <hr key={index} className="doc-separator" />;
       }
       
-      // Listes à puces
+      // Traitement des listes à puces standard (non imbriquées)
       if (section.trim().match(/^\s*-\s+/)) {
         const listItems = section.split('\n').filter(line => line.trim() !== '');
         return (
@@ -416,7 +421,7 @@ const Documentation: FC = () => {
         );
       }
       
-      // Blocs de code
+      // Traitement des blocs de code
       if (section.startsWith('```')) {
         const matches = section.match(/```(\w+)\s*([\s\S]*?)```/);
         if (matches && matches.length > 2) {
@@ -444,9 +449,10 @@ const Documentation: FC = () => {
     });
   };
 
+  // Récupération du contenu actif (section ou sous-section)
   const getCurrentContent = () => {
     if (!currentDoc) return null;
-    
+
     // Si une sous-section est active, l'afficher
     if (activeSubsection) {
       for (const section of currentDoc.sections) {
@@ -458,16 +464,17 @@ const Documentation: FC = () => {
         }
       }
     }
-    
+
     // Sinon, afficher la section active
     const section = currentDoc.sections.find(s => s.title === activeSection);
     if (section) {
       return renderSection(section, 1);
     }
-    
+
     return null;
   };
 
+  // Rendu d'une section ou sous-section
   const renderSection = (section: DocSection, level = 1) => {
     const processedContent = typeof section.content === 'string' 
       ? wrapLongBlocks(section.content) 
@@ -489,8 +496,7 @@ const Documentation: FC = () => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
         >{section.title}</motion.h1>
-        
-        <motion.div 
+        <motion.div
           className="section-content"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -506,6 +512,7 @@ const Documentation: FC = () => {
     );
   };
 
+  // Rendu du fil d'Ariane
   const renderBreadcrumb = () => {
     if (!currentDoc) return null;
 
@@ -518,7 +525,7 @@ const Documentation: FC = () => {
     }
 
     return (
-      <motion.div 
+      <motion.div
         className="breadcrumb"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -530,7 +537,7 @@ const Documentation: FC = () => {
         {parentSection && activeSubsection && (
           <>
             <div 
-              className="text-wrapper" 
+              className="text-wrapper clickable" 
               onClick={() => parentSection && handleSectionClick(parentSection.title)}
             >
               {parentSection.title}
@@ -582,7 +589,7 @@ const Documentation: FC = () => {
               
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={activeSubsection || activeSection}
+                  key={`${activeSection}-${activeSubsection || ''}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
@@ -591,11 +598,31 @@ const Documentation: FC = () => {
                 >
                   {getCurrentContent()}
                   
-                  {currentDoc && !activeSubsection && (
+                  {currentDoc && (
                     <DocumentNavigation 
                       currentDoc={currentDoc}
-                      activeSection={activeSection}
-                      setActiveSection={handleSectionClick}
+                      activeSection={activeSubsection || activeSection}
+                      setActiveSection={(section) => {
+                        // Vérifier si c'est une sous-section
+                        const isSubsection = currentDoc.sections.some(s => 
+                          s.subsections?.some(sub => sub.title === section)
+                        );
+                        
+                        if (isSubsection) {
+                          // Trouver la section parente
+                          const parent = currentDoc.sections.find(s => 
+                            s.subsections?.some(sub => sub.title === section)
+                          );
+                          
+                          if (parent) {
+                            setActiveSection(parent.title);
+                            setActiveSubsection(section);
+                          }
+                        } else {
+                          setActiveSection(section);
+                          setActiveSubsection(null);
+                        }
+                      }}
                     />
                   )}
                 </motion.div>

@@ -1,24 +1,27 @@
 @use '../../../stylesheets/common.scss' as *;
 
-// Variables globales pour la documentation
+// Styles de base pour la documentation
+
 :root {
+  --doc-primary-color: #ff3837;
   --doc-background: #070707;
   --doc-panel-bg: rgba(18, 18, 18, 0.8);
-  --doc-text-color: #ffffff;
-  --doc-accent-color: #ff3837;
-  --doc-border-color: rgba(255, 255, 255, 0.1);
+  --doc-text: rgba(255, 255, 255, 0.8);
+  --doc-text-dim: rgba(255, 255, 255, 0.5);
+  --doc-border: rgba(255, 255, 255, 0.1);
+  --doc-highlight: rgba(255, 56, 55, 0.2);
 }
 
-// Styles de base pour le composant documentation
 #documentation {
   min-width: 100%;
   min-height: calc(100vh - 6vh);
   display: flex;
   flex-direction: column;
   background-color: var(--doc-background);
-  color: var(--doc-text-color);
   position: relative;
   margin-top: 6vh;
+  color: var(--doc-text);
+  font-family: "Montserrat", sans-serif;
 
   .doc-container {
     box-sizing: border-box;
@@ -28,26 +31,29 @@
     overflow: hidden;
   }
 
-  // Effets de fond
+  // Effets visuels de fond
   &::before,
   &::after {
     content: '';
     position: fixed;
-    width: 500px;
-    height: 500px;
-    background-color: var(--doc-accent-color);
-    border-radius: 250px;
-    filter: blur(500px);
-    z-index: 0;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.3;
+    z-index: -1;
   }
 
   &::before {
-    left: -250px;
-    bottom: -250px;
+    background: radial-gradient(circle, #ff3837 0%, transparent 70%);
+    bottom: -300px;
+    left: -100px;
   }
 
   &::after {
-    right: -250px;
-    bottom: -250px;
+    background: radial-gradient(circle, #80181f 0%, transparent 70%);
+    top: -300px;
+    right: -100px;
+    filter: blur(200px);
   }
 }
