@@ -343,10 +343,12 @@
     margin-top: 5px;
     margin-bottom: 15px;
     overflow: hidden;
-    animation: sectionOpen 0.3s ease-out forwards;
+    max-height: 0;
+    transition: max-height 0.3s ease-out;
     
     &.closing {
-      animation: sectionClose 0.3s ease-in forwards;
+      max-height: 0 !important;
+      transition: max-height 0.3s ease-in;
     }
     
     .overlap-group {
@@ -416,16 +418,29 @@
   }
 
   .section-container {
-    &.expanded .div-4 {
-      animation: fadeIn 0.3s ease forwards;
+    margin-bottom: 5px;
+    
+    &.expanded {
+      .div-4 {
+        max-height: 500px;
+        transition: max-height 0.3s ease-in-out;
+      }
+      
+      .weui-arrow-filled {
+        transform: rotate(90deg) !important;
+      }
     }
     
-    &.expanded .weui-arrow-filled {
-      transform: rotate(90deg) !important;
-    }
-    
-    &.closing .weui-arrow-filled {
-      transform: rotate(0deg) !important;
+    &.closing {
+      .div-4 {
+        max-height: 0 !important;
+        transition: max-height 0.3s ease-in-out;
+      }
+      
+      .weui-arrow-filled {
+        transform: rotate(0deg) !important;
+        transition: transform 0.3s ease;
+      }
     }
   }
 }

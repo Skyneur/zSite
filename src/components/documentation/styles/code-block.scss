@@ -44,7 +44,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-left: auto; /* Assure que c'est à droite */
+      margin-left: auto;
       
       &:hover {
         opacity: 1;
@@ -59,6 +59,39 @@
   
   .code-content {
     position: relative;
+    overflow-x: auto; // Assurez-vous que le défilement horizontal est activé
+    
+    // Scrollbar horizontale améliorée
+    &::-webkit-scrollbar {
+      height: 8px; // Légèrement plus haute pour une meilleure ergonomie
+      cursor: pointer;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+      margin: 0 10px; // Marges pour éviter que la scrollbar touche les bords
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, rgba(255, 56, 55, 0.4) 0%, rgba(255, 56, 55, 0.7) 50%, rgba(255, 56, 55, 0.4) 100%);
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background: linear-gradient(90deg, rgba(255, 56, 55, 0.6) 0%, rgba(255, 56, 55, 0.9) 50%, rgba(255, 56, 55, 0.6) 100%);
+        box-shadow: 0 0 10px rgba(255, 56, 55, 0.3);
+      }
+      
+      &:active {
+        background: rgba(255, 56, 55, 0.9);
+      }
+    }
+    
+    // Support pour Firefox avec des couleurs plus attrayantes
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 56, 55, 0.6) rgba(0, 0, 0, 0.3);
     
     pre {
       margin: 0 !important;
@@ -76,7 +109,55 @@
       padding-right: 1rem !important;
       text-align: right !important;
     }
+    
+    // Indicateur de défilement horizontal pour les blocs de code larges
+    &.scrollable:after {
+      content: "";
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 30px;
+      height: 4px;
+      background: linear-gradient(90deg, rgba(255, 56, 55, 0) 0%, rgba(255, 56, 55, 0.8) 100%);
+      border-radius: 2px;
+      animation: scrollIndicator 2s ease-in-out infinite;
+      pointer-events: none;
+      opacity: 0.7;
+    }
   }
+}
+
+// Pour les blocs de code très longs
+.long-code-block {
+  max-height: 500px; // Hauteur maximale avant défilement vertical
+  overflow-y: auto;
+  
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    margin: 4px; // Ajout d'une marge pour un look plus élégant
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 56, 55, 0.4) 0%, rgba(255, 56, 55, 0.7) 50%, rgba(255, 56, 55, 0.4) 100%);
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background: linear-gradient(180deg, rgba(255, 56, 55, 0.6) 0%, rgba(255, 56, 55, 0.9) 50%, rgba(255, 56, 55, 0.6) 100%);
+      box-shadow: 0 0 10px rgba(255, 56, 55, 0.3);
+    }
+  }
+  
+  // Support amélioré pour Firefox
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 56, 55, 0.6) rgba(0, 0, 0, 0.3);
 }
 
 /* Animation de clignotement pour le message "Copié" */
@@ -97,4 +178,11 @@
   border-radius: 4px;
   font-size: 14px;
   pointer-events: none;
+}
+
+// Animation visuelle pour indiquer qu'on peut faire défiler
+@keyframes scrollIndicator {
+  0% { opacity: 0.4; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(10px); }
+  100% { opacity: 0.4; transform: translateX(0); }
 }

@@ -161,7 +161,7 @@ Cela lancera **votre script avec zUI** et vous pourrez commencer à l'utiliser d
 Si vous rencontrez des problèmes lors de l'installation ou de la configuration, plusieurs solutions s'offrent à vous :
 
 - **Rejoignez notre serveur Discord** pour obtenir de l'aide : [Discord Support](https://discord.gg/zproject).
-- **Regardez notre vidéo d'installation** pour un guide complet et visuel sur la procédure à suivre : [Voir le guide vidéo](https://www.youtube.com/lien_vers_la_video).
+- **Regardez notre vidéo d'installation** pour un guide complet et visuel sur la procédure à suivre : [Voir le guide vidéo](https://youtu.be/2_LzDNDkdGI?si=JLODqPPBygw1hSA3).
 
 ---
 

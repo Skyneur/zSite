@@ -42,7 +42,7 @@ const Documentation: FC = () => {
       const initialExpandedState: { [key: string]: boolean } = {};
       
       currentDoc.sections.forEach(section => {
-        initialExpandedState[section.title] = true; // Toujours montrer les sous-sections
+        initialExpandedState[section.title] = false; // Modifier ici pour que ce soit false par défaut
       });
       
       setExpandedSections(initialExpandedState);
@@ -53,38 +53,61 @@ const Documentation: FC = () => {
 
   // Ajustement du scroll lors du changement de section
   useEffect(() => {
-    if (isMobile()) {
-      const docContent = document.querySelector('.doc-content');
-      if (docContent) {
-        docContent.scrollTo(0, 0);
-      }
+    // Réinitialiser le scroll dans le contenu de la documentation
+    const docContent = document.querySelector('.doc-content');
+    if (docContent) {
+      docContent.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
     }
+    
+    // Réinitialiser également les scrollbars horizontales des blocs de code
+    const codeBlocks = document.querySelectorAll('.code-content');
+    codeBlocks.forEach(block => {
+      if (block instanceof HTMLElement) {
+        block.scrollTo({
+          left: 0,
+          behavior: 'smooth'
+        });
+      }
+    });
+    
+    // Ajouter la classe 'scrollable' aux blocs de code qui sont plus larges que leur conteneur
+    setTimeout(() => {
+      document.querySelectorAll('.code-content').forEach(block => {
+        if (block.scrollWidth > block.clientWidth) {
+          block.classList.add('scrollable');
+        } else {
+          block.classList.remove('scrollable');
+        }
+      });
+    }, 500); // Attendre que le rendu soit terminé
   }, [activeSection, activeSubsection]);
 
   // Basculer l'expansion d'une section
   const toggleSection = useCallback((sectionTitle: string) => {
     if (expandedSections[sectionTitle]) {
-      // Si on ferme la section, on définit d'abord l'état de fermeture
+      // Si la section est actuellement ouverte, commencer le processus de fermeture
       setClosingSections(prev => ({
         ...prev,
         [sectionTitle]: true
       }));
       
-      // Puis on utilise un timeout pour réellement fermer après l'animation
+      // Attendre que l'animation se termine avant de changer l'état réel
       setTimeout(() => {
         setExpandedSections(prev => ({
           ...prev,
           [sectionTitle]: false
         }));
         
-        // Réinitialiser l'état de fermeture
         setClosingSections(prev => ({
           ...prev,
           [sectionTitle]: false
         }));
-      }, 300); // Correspond à la durée de l'animation
+      }, 300); // 300ms = durée de l'animation
     } else {
-      // Si on ouvre la section, c'est instantané
+      // Si la section est fermée, l'ouvrir immédiatement
       setExpandedSections(prev => ({
         ...prev,
         [sectionTitle]: true
@@ -234,20 +257,65 @@ const Documentation: FC = () => {
 
   // Stylisation du texte dans le contenu
   const stylizeText = (text: string) => {
-    // Liens Markdown [texte](url)
-    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link">$1</a>');
+    // Fonction pour créer des éléments DOM sécurisés
+    const createSafeMarkup = (htmlContent: string) => {
+      const div = document.createElement('div');
+      div.innerHTML = htmlContent;
+      return div.innerHTML;
+    };
     
-    // Texte en gras
-    text = text.replace(/\*\*(.*?)\*\*/g, '<span class="text-wrapper-6">$1</span>');
+    // Créer un conteneur temporaire pour manipuler le HTML
+    const tempDiv = document.createElement('div');
     
-    // Texte en italique
-    text = text.replace(/\*(.*?)\*/g, '<span class="text-wrapper-8">$1</span>');
-    text = text.replace(/_(.*?)_/g, '<span class="text-wrapper-8">$1</span>');
+    // Convertir le markdown en HTML basique
+    let htmlContent = text
+      // Remplacement des liens YouTube avec un placeholder personnalisé
+      .replace(
+        /\[([^\]]+)\]\((https:\/\/(?:www\.)?youtu(?:be\.com\/watch\?v=|\.be\/)[\w\-?&=.]+)\)/g,
+        '<span class="youtube-link-placeholder" data-label="$1" data-url="$2">[$1]($2)</span>'
+      )
+      // Autres liens (doit être fait avant le formatage italique/gras pour éviter les conflits)
+      .replace(
+        /\[([^\]]+)\]\(([^)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link">$1</a>'
+      )
+      // Texte gras
+      .replace(/\*\*(.*?)\*\*/g, '<span class="text-wrapper-6">$1</span>')
+      // Texte italique (deux variantes)
+      .replace(/\*(.*?)\*/g, '<span class="text-wrapper-8">$1</span>')
+      .replace(/_(.*?)_/g, '<span class="text-wrapper-8">$1</span>')
+      // Code inline
+      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
     
-    // Code inline
-    text = text.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    // Appliquer le HTML au div temporaire
+    tempDiv.innerHTML = htmlContent;
     
-    return text;
+    // Traiter spécifiquement les placeholders YouTube
+    const youtubeLinks = tempDiv.querySelectorAll('.youtube-link-placeholder');
+    youtubeLinks.forEach(link => {
+      if (link instanceof HTMLElement) {
+        const label = link.getAttribute('data-label');
+        const url = link.getAttribute('data-url');
+        
+        if (label && url) {
+          // Créer un vrai lien à la place du placeholder
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'doc-link youtube-link';
+          a.textContent = label;
+          
+          // Remplacer le placeholder par le lien
+          if (link.parentNode) {
+            link.parentNode.replaceChild(a, link);
+          }
+        }
+      }
+    });
+    
+    // Récupérer le HTML modifié
+    return tempDiv.innerHTML;
   };
 
   // Rendu du contenu stylisé
