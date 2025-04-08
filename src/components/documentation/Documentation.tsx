@@ -1,16 +1,11 @@
 import React, { FC, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import documentations from '../../documentation';
-import { Documentation as DocType, DocSection } from '../../documentation/types';
+import { DocSection } from '../../documentation/types';
 import './Documentation.scss';
 import { CodeIcon, ScrollIcon, ArrowIcon } from './DocIcons';
 import CodeBlock from './CodeBlock';
 import DocumentNavigation from './DocumentNavigation';
-
-// Détection des appareils mobiles
-const isMobile = () => {
-  return window.innerWidth <= 768;
-};
 
 // Ajout de classes spéciales aux blocs de code longs
 const wrapLongBlocks = (content: string) => {
@@ -355,13 +350,7 @@ const Documentation: FC = () => {
 
   // Stylisation du texte dans le contenu
   const stylizeText = (text: string) => {
-    // Fonction pour créer des éléments DOM sécurisés
-    const createSafeMarkup = (htmlContent: string) => {
-      const div = document.createElement('div');
-      div.innerHTML = htmlContent;
-      return div.innerHTML;
-    };
-    
+
     // Créer un conteneur temporaire pour manipuler le HTML
     const tempDiv = document.createElement('div');
     
@@ -466,7 +455,6 @@ const Documentation: FC = () => {
         const nestedContent = [];
         
         // Variables pour construire la structure imbriquée
-        let currentNestingLevel = 0;
         let currentItem = null;
         
         for (let i = 0; i < lines.length; i++) {
