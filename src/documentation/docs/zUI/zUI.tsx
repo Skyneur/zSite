@@ -2,8 +2,24 @@ import { Documentation } from '../../types';
 
 const zUIDocumentation: Documentation = {
   id: 'zui',
+  header: 'https://blog.chipnmodz.fr/wp-content/uploads/2013/09/GTAV3heros.jpg',
+  developers: [
+    {
+      name: 'Soren',
+      avatar: 'https://i.ibb.co/HTNJStym/t-l-chargement.jpg"',
+    },
+    {
+      name: 'Soren',
+      avatar: 'https://i.ibb.co/HTNJStym/t-l-chargement.jpg"',
+    },
+    {
+      name: 'Soren',
+      avatar: 'https://i.ibb.co/HTNJStym/t-l-chargement.jpg"',
+    },
+  ],
   name: 'zUI',
-  description: 'zUI est une bibliothèque avancée pour créer des menus NUI dans FiveM, alliant sobriété, optimisation et esthétique.',
+  description:
+    'zUI est une bibliothèque avancée pour créer des menus NUI dans FiveM, alliant sobriété, optimisation et esthétique.',
   version: '2.0.0',
   lastUpdate: '2023-06-15',
   githubUrl: 'https://github.com/ZProject-Official/zUI',
@@ -933,10 +949,10 @@ Items:AddSlider({
 - Utilisez \`onSelected\` pour la sauvegarde finale des paramètres
 - Ajoutez des unités dans la description ou les labels (%, ms, km/h, etc.)
 - Considérez l'utilisation de descriptions dynamiques qui changent avec la valeur`,
-        }
-      ]
-    }
-  ]
+        },
+      ],
+    },
+  ],
 };
 
 export default zUIDocumentation;

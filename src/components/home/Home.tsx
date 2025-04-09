@@ -1,17 +1,19 @@
-import { FC, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { FC, useMemo, useEffect, useState } from 'react';
+import { AnimatePresence, motion, spring } from 'framer-motion';
 
-import "./Home.scss";
+import './Home.scss';
 
-import usability from "../../assets/icons/usability_icon.svg";
-import support from "../../assets/icons/support_icon.svg";
-import activity from "../../assets/icons/activity_icon.svg";
+import documentations from '../../documentation/index';
+
+import usability from '../../assets/icons/usability_icon.svg';
+import support from '../../assets/icons/support_icon.svg';
+import activity from '../../assets/icons/activity_icon.svg';
 
 const citations = [
-  "Du concept au code, nous donnons vie à vos projets.",
-  "Inspirez-nous, nous créons pour vous.",
-  "Des solutions innovantes pour des idées audacieuses.",
-  "Vos défis, notre innovation.",
+  'Du concept au code, nous donnons vie à vos projets.',
+  'Inspirez-nous, nous créons pour vous.',
+  'Des solutions innovantes pour des idées audacieuses.',
+  'Vos défis, notre innovation.',
   "L'avenir de votre projet commence ici.",
 ];
 
@@ -40,6 +42,26 @@ interface Review {
 
 const Home: FC<HomeProps> = ({ products }: HomeProps) => {
   const [reviews, setReviews] = useState<Array<Review>>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const sortedDocs = useMemo(() => {
+    if (searchQuery.trim() === '') {
+      return documentations;
+    }
+    return [...documentations].sort((a, b) => {
+      const aMatch =
+        a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.description.toLowerCase().includes(searchQuery.toLowerCase());
+      const bMatch =
+        b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        b.description.toLowerCase().includes(searchQuery.toLowerCase());
+
+      if (aMatch && !bMatch) return -1;
+      if (!aMatch && bMatch) return 1;
+      return 0;
+    });
+  }, [searchQuery, documentations]);
+
   // useEffect(() => {
   //   const fetchReviews = async () => {
   //     const response = await fetch("http://localhost:8080/api/reviews", {
@@ -144,8 +166,49 @@ const Home: FC<HomeProps> = ({ products }: HomeProps) => {
         <h1 className="title">
           <span className="primary">///</span> OUR PRODUCTS
         </h1>
-        <input type="text" id="research" placeholder="Research..." />
-        <div id="productsContainer"></div>
+        <input
+          type="text"
+          id="research"
+          placeholder="Research..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        <div id="productsContainer">
+          {sortedDocs.map((doc) => {
+            return (
+              <motion.div
+                className="product"
+                layout
+                key={doc.id}
+                transition={spring}
+              >
+                <div id="top">
+                  <div className="container">
+                    <div id="title">{doc.name}</div>
+                    <div id="developpers">
+                      {doc.developers.map((dev, _i) => {
+                        return (
+                          <img
+                            style={{
+                              zIndex: _i,
+                              left: `${0.75 * _i}vw`,
+                            }}
+                            src={dev.avatar}
+                            alt={dev.name}
+                            className="dev"
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div id="container"></div>
+                </div>
+                <div id="description">{doc.description}</div>
+                <img src={doc.header} alt="header" id="header" />
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
       <div className="zone" id="opinions">
         <h1 className="title">

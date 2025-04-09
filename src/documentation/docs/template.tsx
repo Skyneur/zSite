@@ -3,6 +3,13 @@ import { Documentation } from '../types';
 const templateDocumentation: Documentation = {
   id: 'id-unique', // Identifiant unique (utilisé dans l'URL)
   name: 'Nom du script',
+  header: 'https://blog.chipnmodz.fr/wp-content/uploads/2013/09/GTAV3heros.jpg',
+  developers: [
+    {
+      name: 'Soren',
+      avatar: 'https://i.ibb.co/HTNJStym/t-l-chargement.jpg"',
+    },
+  ],
   description: 'Description courte du script',
   version: '1.0.0',
   lastUpdate: '2023-06-15', // Format YYYY-MM-DD
@@ -22,9 +29,9 @@ Vous pouvez utiliser le format Markdown pour formater votre texte.
       subsections: [
         {
           title: 'Sous-section',
-          content: 'Contenu de la sous-section'
-        }
-      ]
+          content: 'Contenu de la sous-section',
+        },
+      ],
     },
     {
       title: 'zsz',
@@ -40,9 +47,9 @@ Vous pouvez utiliser le format Markdown pour formater votre texte.
       subsections: [
         {
           title: 'zzz',
-          content: 'Contenu de la sous-section'
-        }
-      ]
+          content: 'Contenu de la sous-section',
+        },
+      ],
     },
     {
       title: 'Installation',
@@ -51,10 +58,10 @@ Vous pouvez utiliser le format Markdown pour formater votre texte.
 -- Exemple de code
 print("Installation")
 \`\`\`
-      `
-    }
+      `,
+    },
     // Ajoutez d'autres sections selon vos besoins
-  ]
+  ],
 };
 
 // Ne pas exporter ce template directement, il sert uniquement de modèle
