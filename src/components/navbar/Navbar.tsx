@@ -23,12 +23,13 @@ const Navbar: FC<NavbarProps> = ({
       `${progress}%`
     );
   }, [progress]);
+  
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ transform: 'transtlateY(100%)' }}
-        animate={{ transform: 'transtlateY(0%)' }}
-        exit={{ transform: 'transtlateY(100%)' }}
+        initial={{ opacity: 0, y: -100 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -100 }}
         id="navbar"
       >
         <img src={logo} alt="logo" id="logo" />
@@ -36,6 +37,7 @@ const Navbar: FC<NavbarProps> = ({
           {pages.map((page, index) => {
             return (
               <h1
+                key={`nav-page-${index}`}
                 className={`page ${index === currentPage && 'selected'}`}
                 onClick={() => setCurrentPage(index)}
               >

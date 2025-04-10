@@ -1,0 +1,181 @@
+@use '../../stylesheets/common.scss' as *;
+
+.product {
+  height: 295px;
+  width: 419px;
+  position: relative;
+  background: transparent;
+  padding: 0;
+  border-radius: 17px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .overlap {
+    border-radius: 17px;
+    height: 295px;
+    position: relative;
+    width: 419px;
+    background: linear-gradient(to top, #222222, #121212);
+    overflow: hidden;
+
+    .text-wrapper {
+      color: #ffffff;
+      font-family: BebasNeue, "Inter-Regular", Helvetica;
+      font-size: 36px;
+      font-weight: 400;
+      height: 44px;
+      left: 12px;
+      letter-spacing: 0;
+      line-height: normal;
+      position: absolute;
+      text-align: left;
+      top: 9px;
+      z-index: 2;
+      max-width: 65%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rectangle {
+      background-color: #330808;
+      border-radius: 8px;
+      height: 145px;
+      left: 11px;
+      position: absolute;
+      top: 139px;
+      width: 397px;
+    }
+
+    .description-text {
+      color: rgba(255, 255, 255, 0.5);
+      font-family: Montserrat, "Inter-Regular", Helvetica;
+      font-size: 14px;
+      font-weight: 300;
+      max-height: 62px;
+      left: 11px;
+      position: absolute;
+      text-align: justify;
+      top: 65px;
+      width: 397px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      line-height: 1.4;
+    }
+
+    .product-image {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      
+      #header {
+        width: 397px;
+        height: 145px;
+        position: absolute;
+        top: 139px;
+        left: 11px;
+        border-radius: 8px;
+        object-fit: cover;
+        z-index: 1;
+        transition: transform 0.3s ease;
+      }
+    }
+
+    .developers-container {
+      height: 24px;
+      position: absolute;
+      top: 19px;
+      width: 48px;
+      z-index: 2;
+      left: auto;
+      right: 95px;
+
+      .developers-overlap {
+        height: 26px;
+        left: -1px;
+        position: relative;
+        top: -1px;
+        width: 50px;
+
+        .developer-img {
+          height: 26px;
+          width: 26px;
+          position: absolute;
+          top: 0;
+          border-radius: 50%;
+          border: 1px solid white;
+          object-fit: cover;
+          
+          &.group-2 {
+            left: 0;
+          }
+          
+          &.group-3 {
+            left: 12px;
+          }
+          
+          &.group-4 {
+            left: 24px;
+          }
+        }
+      }
+    }
+
+    .links-container {
+      position: absolute;
+      right: 12px;
+      top: 13px;
+      display: flex;
+      gap: 10px;
+      z-index: 2;
+      
+      a {
+        background-color: #070707;
+        border-radius: 4px;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          background-color: $primary;
+          transform: translateY(-2px);
+        }
+        
+        .icon-img {
+          height: 16px;
+          width: 16px;
+          object-fit: contain;
+        }
+      }
+      
+      .github-link {
+        background-color: #070707;
+        border-radius: 4px;
+        height: 24px;
+        width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        margin-right: 5px; // Espace supplémentaire pour séparer l'icône GitHub
+        
+        &:hover {
+          background-color: #2b3137; // Couleur plus proche de GitHub
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+}
