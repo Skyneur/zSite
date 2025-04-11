@@ -6,6 +6,9 @@ import usability from '../../assets/icons/usability_icon.svg';
 import support from '../../assets/icons/support_icon.svg';
 import activity from '../../assets/icons/activity_icon.svg';
 import ProductCard from '../products/ProductCard';
+import ReviewCard from '../reviews/ReviewCard';
+import filledStar from '../../assets/icons/etoiles1.png';
+import emptyStar from '../../assets/icons/etoiles2.png';
 
 const citations = [
   'Du concept au code, nous donnons vie à vos projets.',
@@ -39,8 +42,67 @@ interface Review {
 }
 
 const Home: FC<HomeProps> = ({ products }: HomeProps) => {
-  const [reviews, setReviews] = useState<Array<Review>>([]);
+  const [reviews, setReviews] = useState<Array<Review>>([
+    {
+      id: 1,
+      content: "Une équipe qui écoute bien les clients et qui est vraiment pro. Franchement rien à dire, je conseille !",
+      rate: 2,
+      reviewer_name: "Josh",
+      reviewer_avatar: "https://i.imgur.com/11irE88.png",
+      review_date: "19/03/2025",
+    },
+    {
+      id: 2,
+      content: "Service de qualité exceptionnelle. Ils ont compris nos besoins dès le premier échange.",
+      rate: 2,
+      reviewer_name: "Sophie",
+      reviewer_avatar: "https://i.imgur.com/11irE88.png", // Remplacez par l'URL d'une autre image
+      review_date: "14/02/2025",
+    },
+    {
+      id: 3,
+      content: "Travail rapide et efficace. Je recommande vivement leurs services !",
+      rate: 4,
+      reviewer_name: "Thomas",
+      reviewer_avatar: "https://i.imgur.com/11irE88.png", // Remplacez par l'URL d'une autre image
+      review_date: "05/01/2025",
+    },
+    {
+      id: 4,
+      content: "Très satisfait des résultats. J'apprécie particulièrement la réactivité de l'équipe.",
+      rate: 5,
+      reviewer_name: "Marie",
+      reviewer_avatar: "https://i.imgur.com/11irE88.png",
+      review_date: "22/12/2024",
+    },
+    {
+      id: 5,
+      content: "Des solutions innovantes et un service client exceptionnel. Je recommande !",
+      rate: 5,
+      reviewer_name: "David",
+      reviewer_avatar: "https://i.imgur.com/11irE88.png",
+      review_date: "08/12/2024",
+    },
+    {
+      id: 6,
+      content: "Très bon rapport qualité-prix. Je suis pleinement satisfait des services fournis.",
+      rate: 4,
+      reviewer_name: "Laura",
+      reviewer_avatar: "https://i.imgur.com/11irE88.png",
+      review_date: "01/12/2024",
+    },
+    {
+      id: 7,
+      content: "La qualité du travail est excellente. Je reviendrai pour de futurs projets.",
+      rate: 5,
+      reviewer_name: "Alex",
+      reviewer_avatar: "https://i.imgur.com/11irE88.png",
+      review_date: "15/11/2024",
+    }
+  ]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentReviewPage, setCurrentReviewPage] = useState(0);
+  const reviewsPerPage = 6;
 
   const sortedDocs = useMemo(() => {
     if (searchQuery.trim() === '') {
@@ -91,6 +153,13 @@ const Home: FC<HomeProps> = ({ products }: HomeProps) => {
       aboutUsSection.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  const totalReviewPages = Math.ceil(reviews.length / reviewsPerPage);
+
+  const displayedReviews = useMemo(() => {
+    const startIndex = currentReviewPage * reviewsPerPage;
+    return reviews.slice(startIndex, startIndex + reviewsPerPage);
+  }, [reviews, currentReviewPage, reviewsPerPage]);
 
   return (
     <motion.div
@@ -314,6 +383,154 @@ const Home: FC<HomeProps> = ({ products }: HomeProps) => {
         </motion.div>
       )}
       
+      <motion.div 
+        className="zone" 
+        id="opinions"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.1 }} // Réduire pour déclencher l'animation plus tôt
+        variants={fadeInVariants}
+      >
+        <motion.h1 
+          className="title"
+          variants={{
+            hidden: { opacity: 0, x: -50 },
+            visible: { opacity: 1, x: 0, transition: { duration: 0.6 } }
+          }}
+        >
+          <span className="primary">///</span> YOUR OPINIONS
+        </motion.h1>
+        
+        <motion.div 
+          className="reviews-stats"
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.3 } }
+          }}
+        >
+          <div className="reviews-avatars">
+            {reviews.slice(0, 3).map((review, index) => (
+              <div 
+                key={review.id} 
+                className="avatar-overlap"
+                style={{ zIndex: 10 - index, left: `${index * 25}px` }}
+              >
+                <img 
+                  src={review.reviewer_avatar} 
+                  alt={review.reviewer_name} 
+                  loading="lazy"
+                />
+              </div>
+            ))}
+          </div>
+          
+          <div className="ratings-display">
+            {Array.from({ length: 5 }).map((_, index) => {
+              const averageRating = reviews.reduce((acc, rev) => acc + rev.rate, 0) / reviews.length;
+              return (
+                <img 
+                  key={index}
+                  src={index < Math.round(averageRating) ? filledStar : emptyStar}
+                  alt={`Étoile ${index + 1}`}
+                  className="rating-star"
+                  loading="lazy"
+                />
+              );
+            })}
+          </div>
+          
+          <p className="reviews-count">Reviews: {reviews.length}</p>
+          
+          <p className="average-rating">
+            Average Rating: {(reviews.reduce((acc, rev) => acc + rev.rate, 0) / reviews.length).toFixed(1)}/5
+          </p>
+        </motion.div>
+        
+        <motion.div 
+          className="reviews-container"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { 
+              opacity: 1,
+              transition: { 
+                staggerChildren: 0.1
+              }
+            }
+          }}
+        >
+          {displayedReviews.map((review, index) => (
+            <motion.div
+              key={review.id}
+              variants={{
+                hidden: { opacity: 0, y: 30 },
+                visible: { 
+                  opacity: 1, 
+                  y: 0, 
+                  transition: { duration: 0.5, delay: index * 0.1 } 
+                }
+              }}
+            >
+              <ReviewCard review={review} />
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* Ajoutez ces boutons avant la pagination avec des points */}
+        {totalReviewPages > 1 && (
+          <motion.div 
+            className="pagination-nav"
+            variants={{
+              hidden: { opacity: 0 },
+              visible: { opacity: 1, transition: { delay: 0.4 } }
+            }}
+          >
+            <motion.button 
+              className="page-nav prev"
+              onClick={() => setCurrentReviewPage(prev => Math.max(0, prev - 1))}
+              disabled={currentReviewPage === 0}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M12 4l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </motion.button>
+            
+            <motion.button 
+              className="page-nav next"
+              onClick={() => setCurrentReviewPage(prev => Math.min(totalReviewPages - 1, prev + 1))}
+              disabled={currentReviewPage === totalReviewPages - 1}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M8 4l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </motion.button>
+          </motion.div>
+        )}
+
+        {/* Pagination avec des points */}
+        {totalReviewPages > 1 && (
+          <motion.div 
+            className="pagination-dots"
+            variants={{
+              hidden: { opacity: 0 },
+              visible: { opacity: 1, transition: { delay: 0.5 } }
+            }}
+          >
+            {Array.from({ length: totalReviewPages }).map((_, index) => (
+              <motion.div
+                key={index}
+                className={`pagination-dot ${currentReviewPage === index ? 'active' : ''}`}
+                onClick={() => setCurrentReviewPage(index)}
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.9 }}
+              />
+            ))}
+          </motion.div>
+        )}
+      </motion.div>
     </motion.div>
   );
 };

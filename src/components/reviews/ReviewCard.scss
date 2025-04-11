@@ -1,0 +1,104 @@
+@use '../../stylesheets/common.scss' as *;
+
+.review-card {
+  position: relative;
+  width: 400px;
+  height: 200px;
+  background: linear-gradient(180deg, $dark 0%, $background 100%);
+  border: 5px solid $dark;
+  box-shadow: 0px 10px 10px rgba(0, 0, 0, 0.5);
+  border-radius: 10px;
+  padding: 20px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-10px);
+    box-shadow: 0px 15px 20px rgba(0, 0, 0, 0.6);
+  }
+
+  .review-header {
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin-bottom: 10px;
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      margin-right: 10px;
+      border: 2px solid white;
+      object-fit: cover;
+    }
+
+    .review-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 2px;
+
+      .reviewer-name {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+      }
+
+      .review-date {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 0;
+        font-family: 'Montserrat', sans-serif;
+      }
+    }
+
+    .review-rating {
+      display: flex;
+      gap: 5px;
+      margin-left: auto;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+
+      .star {
+        width: 15px;
+        height: 15px;
+        object-fit: contain;
+      }
+    }
+  }
+
+  .review-content {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 20px;
+    color: white;
+    text-align: justify;
+    margin-top: 10px;
+    flex-grow: 1;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+  }
+}
+
+@media (max-width: 768px) {
+  .review-card {
+    width: 100%;
+    max-width: 350px;
+    
+    .review-content {
+      font-size: 14px;
+      -webkit-line-clamp: 3;
+    }
+  }
+}
