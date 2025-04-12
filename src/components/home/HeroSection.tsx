@@ -1,14 +1,26 @@
-import React from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { citations } from './data/citations';
 
 interface HeroSectionProps {
   scrollToNextSection: () => void;
 }
 
-const HeroSection: React.FC<HeroSectionProps> = React.memo(({ scrollToNextSection }) => {
+const HeroSection: React.FC<HeroSectionProps> = ({ scrollToNextSection }) => {
   const { scrollY } = useScroll();
   const backgroundY = useTransform(scrollY, [0, 500], [0, 100]);
+  const [currentCitationIndex, setCurrentCitationIndex] = useState(0);
+  
+  // Changer la citation toutes les 5 secondes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentCitationIndex(prevIndex => 
+        (prevIndex + 1) % citations.length
+      );
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, []);
   
   return (
     <motion.div 
@@ -33,17 +45,18 @@ const HeroSection: React.FC<HeroSectionProps> = React.memo(({ scrollToNextSectio
         >
           ZPROJECT
         </motion.h1>
-        <motion.p 
-          id="slogan"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ 
-            duration: 0.8, 
-            delay: 0.7 
-          }}
-        >
-          "{citations[1]}"
-        </motion.p>
+        <AnimatePresence mode="wait">
+          <motion.p 
+            key={currentCitationIndex}
+            id="slogan"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.5 }}
+          >
+            "{citations[currentCitationIndex]}"
+          </motion.p>
+        </AnimatePresence>
       </motion.div>
       
       <motion.div 
@@ -66,7 +79,7 @@ const HeroSection: React.FC<HeroSectionProps> = React.memo(({ scrollToNextSectio
       </motion.div>
     </motion.div>
   );
-});
+};
 
 HeroSection.displayName = 'HeroSection';
 
