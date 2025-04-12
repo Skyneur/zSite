@@ -33,7 +33,8 @@ const Footer: React.FC = () => {
             <li><a href="https://discord.gg/zproject" target="_blank" rel="noopener noreferrer">Discord</a></li>
             <li><a href="https://github.com/ZProject-Official" target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href="https://zproject-webstore.tebex.io/" target="_blank" rel="noopener noreferrer">Boutique</a></li>
-            <li><a href="#">Politique de confidentialité</a></li>
+            <li><a href="/privacy-policy">Politique de confidentialité</a></li>
+            <li><a href="/terms-of-sale">Conditions de vente</a></li>
           </ul>
         </div>
         

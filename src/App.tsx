@@ -8,6 +8,9 @@ import Navbar from './components/navbar/Navbar';
 import Home from './components/home/Home';
 import Documentation from './components/documentation/Documentation';
 import Page404 from './components/Page404';
+import PrivacyPolicy from './components/policies/PrivacyPolicy';
+import TermsOfSale from './components/policies/TermsOfSale';
+import Footer from './components/footer/Footer';
 
 // data
 import { products } from './components/home/data/products';
@@ -24,6 +27,16 @@ const navPages = [
   {
     name: 'Outils',
     component: <div key="caa"></div>,
+  },
+  {
+    name: 'privacy-policy',
+    component: <PrivacyPolicy />,
+    hidden: true,
+  },
+  {
+    name: 'terms-of-sale',
+    component: <TermsOfSale />,
+    hidden: true,
   },
 ];
 
@@ -48,13 +61,13 @@ const App: FC = () => {
     return () => content.removeEventListener('scroll', updateProgress);
   }, [currentPage]);
 
-  // Récupération de l'URL pour potentiellement afficher la page 404
   useEffect(() => {
     const path = window.location.pathname;
-    // Vérifier si le chemin correspond à une de nos pages
     const pageIndex = navPages.findIndex(page => 
       path === `/${page.name.toLowerCase()}` || 
-      (path === '/' && page.name === 'Accueil')
+      (path === '/' && page.name === 'Accueil') ||
+      (path === '/privacy-policy' && page.name === 'privacy-policy') ||
+      (path === '/terms-of-sale' && page.name === 'terms-of-sale')
     );
     
     if (pageIndex === -1 && path !== '/') {
@@ -65,12 +78,15 @@ const App: FC = () => {
     }
   }, []);
 
+  // Filtrer les pages qui ne sont pas cachées pour la navbar
+  const visibleNavPages = navPages.filter(page => !page.hidden);
+
   return (
     <div id="app">
       {!notFound && (
         <Navbar
           progress={progress}
-          pages={navPages}
+          pages={visibleNavPages}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
         />
@@ -80,6 +96,7 @@ const App: FC = () => {
           {notFound ? <Page404 /> : navPages[currentPage].component}
         </AnimatePresence>
       </div>
+      {!notFound && <Footer />}
     </div>
   );
 };
