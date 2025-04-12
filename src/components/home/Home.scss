@@ -761,7 +761,7 @@
     min-height: 100vh;
     background: linear-gradient(to top, $background, $dark);
     box-sizing: border-box;
-    padding: 5% 10%;
+    padding: 5% 10%;  // Conserver le même padding que les autres sections
     position: relative;
     display: flex;
     flex-direction: column;
@@ -769,12 +769,13 @@
     
     .title {
       position: relative;
-      margin-bottom: 5vh;
+      margin-bottom: 5vh;  // Augmenter cette valeur pour plus d'espace
       font-family: BebasNeue;
       font-size: 1.5vw;
       color: white;
       width: 100%;
       text-align: left;
+      margin-top: 0;  // S'assurer qu'il n'y a pas de marge supérieure
       
       &::after {
         content: '';
@@ -790,7 +791,8 @@
     .faq-container {
       width: 100%;
       max-width: 900px;
-      margin: 0 auto;
+      margin: 0 auto;  // Centrer horizontalement
+      margin-top: 30px;  // Ajouter un espace après le titre
       display: flex;
       flex-direction: column;
       gap: 20px;
