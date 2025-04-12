@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import './ProductCard.scss';
 import githubIcon from '../../assets/images/github.webp';
+import tebexIcon from '../../assets/images/tebex.png';
 
 interface ProductCardProps {
     product: {
@@ -74,7 +75,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
                         if (link.label.toLowerCase() === 'github' || link.icon.toLowerCase() === 'github') {
                             iconSrc = githubIcon;
                         } else if (link.icon === 'tebex') {
-                            iconSrc = `/src/assets/images/tebex.webp`;
+                            iconSrc = tebexIcon;
                         } else {
                             iconSrc = `/src/assets/images/${link.icon}.webp`;
                         }

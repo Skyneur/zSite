@@ -8,6 +8,7 @@ import AboutSection from './AboutSection';
 import ProductsSection from './ProductsSection';
 import ReviewsSection from './ReviewsSection';
 import FaqSection from './FaqSection';
+import Footer from '../footer/Footer';
 
 const Home: React.FC<HomeProps> = ({ products }) => {
   const scrollToNextSection = useCallback(() => {
@@ -30,6 +31,7 @@ const Home: React.FC<HomeProps> = ({ products }) => {
       {products && products.length > 0 && <ProductsSection products={products} />}
       <ReviewsSection />
       <FaqSection />
+      <Footer />
     </motion.div>
   );
 };

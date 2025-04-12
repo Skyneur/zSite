@@ -1,5 +1,16 @@
 @use '../../stylesheets/common.scss' as *;
 
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px; // Hauteur fixe
+  z-index: 1000; // Rester par-dessus les autres éléments
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+}
+
 #navbar {
   width: 100%;
   height: 6%;

@@ -1,25 +1,35 @@
 @use './common.scss' as *;
 
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
 #app {
   position: relative;
-  z-index: 1;
-  width: 100vw;
-  height: 100vh;
-  background-color: $background;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  width: 100%;
+  height: 100vh;
+  z-index: 1;
+  background-color: $background;
   overflow: hidden;
 
   #content {
-    position: absolute;
-    width: 100%;
-    height: 100%;
+    flex: 1;
+    position: relative;
+    height: auto;
+    min-height: 100vh;
     z-index: 9;
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow-y: scroll;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
 
     &::-webkit-scrollbar {
       display: none;
