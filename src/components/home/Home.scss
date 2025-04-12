@@ -126,6 +126,23 @@
     }
   }
 
+  .zone#first {
+    min-height: 100vh; // Assure que la hauteur minimale est celle de la fenêtre
+    height: 100vh;     // Force la hauteur à être exactement celle de la fenêtre
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; // Centre le contenu verticalement
+    align-items: center;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;   // Empêche le débordement de contenu
+    margin: 0;          // Supprime toute marge
+    padding: 0;         // Supprime tout padding
+  }
+
   #first {
     background-image: url('../../assets/images/lights.png');
     background-position: center;
@@ -601,12 +618,12 @@
       width: 100%;
       padding: 1%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr); // Toujours 3 colonnes
-      grid-template-rows: repeat(2, auto);   // 2 lignes au maximum
-      gap: 20px;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: minmax(200px, auto); // Ajouter cette ligne pour une hauteur minimale
+      gap: 30px; // Augmenter l'espace entre les cartes
       justify-content: center;
       margin-top: 30px;
-      margin-bottom: 25px; // Espace pour la pagination
+      margin-bottom: 25px;
     }
     
     .pagination-dots {
@@ -637,15 +654,15 @@
     // Ajouter ces media queries pour le responsive
     @media (max-width: 992px) {
       .reviews-container {
-        grid-template-columns: repeat(2, 1fr); // 2 colonnes sur tablette
-        grid-template-rows: repeat(3, auto);   // 3 lignes maximales
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
       }
     }
     
     @media (max-width: 768px) {
       .reviews-container {
-        grid-template-columns: repeat(1, 1fr); // 1 colonne sur mobile
-        grid-template-rows: repeat(6, auto);   // 6 lignes maximales
+        grid-template-columns: 1fr;
+        gap: 20px;
       }
     }
     
@@ -736,6 +753,179 @@
       
       &:active:not(:disabled) {
         background-color: $primary;
+      }
+    }
+  }
+
+  #faq {
+    min-height: 100vh;
+    background: linear-gradient(to top, $background, $dark);
+    box-sizing: border-box;
+    padding: 5% 10%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+    .title {
+      position: relative;
+      margin-bottom: 5vh;
+      font-family: BebasNeue;
+      font-size: 1.5vw;
+      color: white;
+      width: 100%;
+      text-align: left;
+      
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        width: 40px;
+        height: 2px;
+        background: $primary;
+      }
+    }
+    
+    .faq-container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .faq-item {
+      background: linear-gradient(180deg, $dark 0%, rgba(18, 18, 18, 0.7) 100%);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      
+      &:hover {
+        border-color: rgba(255, 56, 55, 0.3);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      }
+      
+      .faq-question {
+        padding: 20px;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 18px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        
+        .icon {
+          width: 24px;
+          height: 24px;
+          transition: transform 0.3s ease;
+          color: $primary;
+        }
+        
+        &.active .icon {
+          transform: rotate(180deg);
+        }
+      }
+      
+      .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 300;
+        font-size: 16px;
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.6;
+        transition: max-height 0.5s ease, padding 0.5s ease;
+        padding: 0 20px;
+        
+        &.active {
+          max-height: 500px;
+          padding: 0 20px 20px;
+        }
+        
+        a {
+          color: $primary;
+          text-decoration: none;
+          
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+    
+    .faq-navigation {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 40px;
+      
+      .page-nav {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.1);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        
+        &:disabled {
+          opacity: 0.3;
+          cursor: not-allowed;
+        }
+        
+        &:hover:not(:disabled) {
+          background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        &:active:not(:disabled) {
+          background-color: $primary;
+        }
+      }
+    }
+    
+    .faq-pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      
+      .faq-dot {
+        width: 10px;
+        height: 10px;
+        background-color: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        
+        &.active {
+          background-color: $primary;
+          transform: scale(1.2);
+        }
+        
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.5);
+        }
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .faq-question {
+        font-size: 16px;
+      }
+      
+      .faq-answer {
+        font-size: 14px;
       }
     }
   }

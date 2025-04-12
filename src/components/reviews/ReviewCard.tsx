@@ -1,39 +1,55 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { Review } from '../home/types';
 import './ReviewCard.scss';
 import filledStar from '../../assets/icons/etoiles1.png';
 import emptyStar from '../../assets/icons/etoiles2.png';
 
-interface Review {
-  id: number;
-  content: string;
-  rate: number;
-  reviewer_name: string;
-  reviewer_avatar: string;
-  review_date: string;
+interface ReviewCardProps {
+  review: Review;
 }
 
-const ReviewCard: React.FC<{ review: Review }> = ({ review }) => {
+const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
   return (
-    <div className="review-card">
+    <motion.div 
+      className="review-card"
+      whileHover={{ 
+        scale: 1.03,
+        boxShadow: "0 10px 20px rgba(0, 0, 0, 0.2)"
+      }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="review-header">
-        <img src={review.reviewer_avatar} alt={review.reviewer_name} className="avatar" />
-        <div className="review-info">
-          <h3 className="reviewer-name">{review.reviewer_name}</h3>
-          <p className="review-date">{review.review_date}</p>
+        <div className="reviewer-info">
+          <div className="avatar-container">
+            <img 
+              src={review.reviewer_avatar} 
+              alt={review.reviewer_name} 
+              className="reviewer-avatar"
+              loading="lazy"
+            />
+          </div>
+          <div className="name-date">
+            <h3 className="reviewer-name">{review.reviewer_name}</h3>
+            <span className="review-date">{review.review_date}</span>
+          </div>
         </div>
-        <div className="review-rating">
+        <div className="rating">
           {Array.from({ length: 5 }).map((_, index) => (
-            <img
+            <img 
               key={index}
               src={index < review.rate ? filledStar : emptyStar}
-              alt={index < review.rate ? "Étoile remplie" : "Étoile vide"}
+              alt={`Star ${index + 1}`}
               className="star"
+              loading="lazy"
             />
           ))}
         </div>
       </div>
-      <p className="review-content">"{review.content}"</p>
-    </div>
+      <div className="review-content">
+        <p>{review.content}</p>
+      </div>
+    </motion.div>
   );
 };
 
