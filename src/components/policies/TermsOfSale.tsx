@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import './Policies.scss';
 
 const TermsOfSale: React.FC = () => {
-  // Faire défiler vers le haut lors du chargement de la page
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -12,71 +11,88 @@ const TermsOfSale: React.FC = () => {
     <div className="policy-container">
       <div className="policy-content">
         <h1>Conditions de Vente</h1>
-        
+
         <section className="policy-intro">
           <p>
-            Bienvenue sur la plateforme de zProject. En effectuant un achat, vous acceptez les conditions suivantes :
+            Bienvenue sur la plateforme de zProject. En effectuant un achat,
+            vous acceptez les conditions suivantes :
           </p>
         </section>
-        
+
         <section>
           <h2>Support Client</h2>
           <p>
-            Notre équipe est disponible pour vous aider via notre serveur Discord. N'hésitez pas à nous contacter pour toute question ou assistance.
+            Notre équipe est disponible pour vous aider via notre serveur
+            Discord. N'hésitez pas à nous contacter pour toute question ou
+            assistance.
           </p>
         </section>
-        
+
         <section>
           <h2>Signalement de Bugs</h2>
           <p>
-            Si vous rencontrez un quelconque bug ou problème avec nos scripts ou mappings, il est impératif de le signaler à notre équipe. Cela nous aide à améliorer continuellement nos produits.
+            Si vous rencontrez un quelconque bug ou problème avec nos scripts ou
+            mappings, il est impératif de le signaler à notre équipe. Cela nous
+            aide à améliorer continuellement nos produits.
           </p>
         </section>
-        
+
         <section>
           <h2>Compatibilité</h2>
           <p>
-            Tous les scripts et mappings que nous proposons sont conçus exclusivement pour FiveM. Assurez-vous que vous utilisez la plateforme appropriée avant d'effectuer votre achat.
+            Tous les scripts et mappings que nous proposons sont conçus
+            exclusivement pour FiveM. Assurez-vous que vous utilisez la
+            plateforme appropriée avant d'effectuer votre achat.
           </p>
         </section>
-        
+
         <section>
           <h2>Utilisation de la Clé Patreon</h2>
           <p>
-            Les scripts et mappings que vous achetez fonctionneront sur votre base uniquement si la clé Patreon associée est reliée à un compte qui possède l'asset. Veuillez vérifier que votre compte est correctement configuré pour éviter tout problème.
+            Les scripts et mappings que vous achetez fonctionneront sur votre
+            base uniquement si la clé Patreon associée est reliée à un compte
+            qui possède l'asset. Veuillez vérifier que votre compte est
+            correctement configuré pour éviter tout problème.
           </p>
         </section>
-        
+
         <section>
           <h2>Achat Non Remboursable</h2>
           <p>
-            Tous les achats effectués sur notre plateforme sont définitifs et non remboursables. Veuillez vous assurer que vous souhaitez vraiment acquérir un produit avant de finaliser votre achat.
+            Tous les achats effectués sur notre plateforme sont définitifs et
+            non remboursables. Veuillez vous assurer que vous souhaitez vraiment
+            acquérir un produit avant de finaliser votre achat.
           </p>
         </section>
-        
+
         <section>
           <h2>Mises à Jour et Support</h2>
           <p>
-            Nous nous réservons le droit d'apporter des modifications, des mises à jour ou des améliorations aux produits sans préavis. Les utilisateurs ayant acheté nos produits bénéficieront d'un accès aux mises à jour pertinentes.
+            Nous nous réservons le droit d'apporter des modifications, des mises
+            à jour ou des améliorations aux produits sans préavis. Les
+            utilisateurs ayant acheté nos produits bénéficieront d'un accès aux
+            mises à jour pertinentes.
           </p>
         </section>
-        
+
         <section>
           <h2>Propriété Intellectuelle</h2>
           <p>
-            Tous les scripts, mappings et éléments graphiques demeurent la propriété de zProject. Leur revente, distribution ou modification sans autorisation explicite est strictement interdite.
+            Tous les scripts, mappings et éléments graphiques demeurent la
+            propriété de zProject. Leur revente, distribution ou modification
+            sans autorisation explicite est strictement interdite.
           </p>
         </section>
-        
+
         <section className="policy-conclusion">
           <p>
-            En procédant à votre achat, vous reconnaissez avoir lu et compris ces conditions. Merci de faire confiance à zProject pour vos besoins de développement et de création !
+            En procédant à votre achat, vous reconnaissez avoir lu et compris
+            ces conditions. Merci de faire confiance à zProject pour vos besoins
+            de développement et de création !
           </p>
         </section>
-        
-        <div className="policy-date">
-          Dernière mise à jour : 12 avril 2025
-        </div>
+
+        <div className="policy-date">Dernière mise à jour : 12 avril 2025</div>
       </div>
     </div>
   );

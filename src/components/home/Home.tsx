@@ -28,7 +28,9 @@ const Home: React.FC<HomeProps> = ({ products }) => {
     >
       <HeroSection scrollToNextSection={scrollToNextSection} />
       <AboutSection />
-      {products && products.length > 0 && <ProductsSection products={products} />}
+      {products && products.length > 0 && (
+        <ProductsSection products={products} />
+      )}
       <ReviewsSection />
       <FaqSection />
       <Footer />
