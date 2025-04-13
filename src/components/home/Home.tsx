@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import './Home.scss';
 
@@ -10,7 +10,32 @@ import ReviewsSection from './ReviewsSection';
 import FaqSection from './FaqSection';
 import Footer from '../footer/Footer';
 
+interface User {
+  ip: string;
+  visitCount: number;
+  lastVisit: string;
+}
+
 const Home: React.FC<HomeProps> = ({ products }) => {
+  const [users, setUsers] = useState<Array<User>>([]);
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      const response = await fetch('http://localhost:8080/api/users', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      const data = await response.json();
+      setUsers(data.users);
+    };
+    fetchUsers();
+  }, []);
+
   const scrollToNextSection = useCallback(() => {
     const aboutUsSection = document.getElementById('aboutus');
     if (aboutUsSection) {
