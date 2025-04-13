@@ -4,6 +4,7 @@ import { Review } from '../home/types';
 import './ReviewCard.scss';
 import filledStar from '../../assets/icons/etoiles1.png';
 import emptyStar from '../../assets/icons/etoiles2.png';
+import user from '../../assets/icons/zUser.png';
 
 interface ReviewCardProps {
   review: Review;
@@ -11,20 +12,24 @@ interface ReviewCardProps {
 
 const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
   return (
-    <motion.div 
+    <motion.div
       className="review-card"
-      whileHover={{ 
+      whileHover={{
         scale: 1.03,
-        boxShadow: "0 10px 20px rgba(0, 0, 0, 0.2)"
+        boxShadow: '0 10px 20px rgba(0, 0, 0, 0.2)',
       }}
       transition={{ duration: 0.3 }}
     >
       <div className="review-header">
         <div className="reviewer-info">
           <div className="avatar-container">
-            <img 
-              src={review.reviewer_avatar} 
-              alt={review.reviewer_name} 
+            <img
+              src={
+                review.reviewer_avatar && review.reviewer_avatar.length > 1
+                  ? review.reviewer_avatar
+                  : user
+              }
+              alt={review.reviewer_name}
               className="reviewer-avatar"
               loading="lazy"
             />
@@ -36,7 +41,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
         </div>
         <div className="rating">
           {Array.from({ length: 5 }).map((_, index) => (
-            <img 
+            <img
               key={index}
               src={index < review.rate ? filledStar : emptyStar}
               alt={`Star ${index + 1}`}
