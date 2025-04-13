@@ -4,7 +4,6 @@ import { Review, fadeInVariants } from './types';
 import ReviewCard from '../reviews/ReviewCard';
 import filledStar from '../../assets/icons/etoiles1.png';
 import emptyStar from '../../assets/icons/etoiles2.png';
-import { reviews as initialReviews } from './data/reviews';
 
 const PaginationControls: React.FC<{
   currentPage: number;
@@ -69,14 +68,47 @@ const PaginationControls: React.FC<{
 });
 
 const ReviewsSection: React.FC = () => {
-  const [reviews] = useState<Review[]>(initialReviews);
+  const [reviews, setReviews] = useState<Array<Review>>([]);
   const [currentReviewPage, setCurrentReviewPage] = useState(0);
   const [shownReviews, setShownReviews] = useState<Review[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   
   const reviewsPerPage = 6;
-  const totalReviewPages = Math.ceil(reviews.length / reviewsPerPage);
   
-  const averageRating = reviews.reduce((acc, rev) => acc + rev.rate, 0) / reviews.length;
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch("http://localhost:8080/api/reviews", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+        
+        if (!response.ok) {
+          throw new Error("Erreur lors de la récupération des avis");
+        }
+        
+        const data = await response.json();
+        setReviews(data);
+        setError(null);
+      } catch (err) {
+        console.error("Erreur de récupération:", err);
+        setError("Impossible de charger les avis. Veuillez réessayer plus tard.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchReviews();
+  }, []);
+  
+  const totalReviewPages = Math.ceil(reviews.length / reviewsPerPage);
+  const averageRating = reviews.length > 0 
+    ? reviews.reduce((acc, rev) => acc + rev.rate, 0) / reviews.length 
+    : 0;
   
   useEffect(() => {
     const startIndex = currentReviewPage * reviewsPerPage;
@@ -103,44 +135,56 @@ const ReviewsSection: React.FC = () => {
         <span className="primary">///</span> YOUR OPINIONS
       </motion.h1>
       
-      <ReviewStats 
-        reviews={reviews} 
-        averageRating={averageRating} 
-      />
-      
-      <AnimatePresence mode="wait">
-        <motion.div 
-          className="reviews-container"
-          key={`reviews-page-${currentReviewPage}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          {shownReviews.map((review, index) => (
-            <motion.div
-              key={review.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ 
-                opacity: 1, 
-                y: 0,
-                transition: { 
-                  duration: 0.4, 
-                  delay: index * 0.08
-                }
-              }}
+      {isLoading ? (
+        <div className="loading-spinner">Chargement des avis...</div>
+      ) : error ? (
+        <div className="error-message">{error}</div>
+      ) : reviews.length === 0 ? (
+        <div className="no-reviews">Aucun avis pour le moment</div>
+      ) : (
+        <>
+          <ReviewStats 
+            reviews={reviews} 
+            averageRating={averageRating} 
+          />
+          
+          <AnimatePresence mode="wait">
+            <motion.div 
+              className="reviews-container"
+              key={`reviews-page-${currentReviewPage}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
             >
-              <ReviewCard review={review} />
+              {shownReviews.map((review, index) => (
+                <motion.div
+                  key={review.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ 
+                    opacity: 1, 
+                    y: 0,
+                    transition: { 
+                      duration: 0.4, 
+                      delay: index * 0.08
+                    }
+                  }}
+                >
+                  <ReviewCard review={review} />
+                </motion.div>
+              ))}
             </motion.div>
-          ))}
-        </motion.div>
-      </AnimatePresence>
-
-      <PaginationControls 
-        currentPage={currentReviewPage}
-        totalPages={totalReviewPages}
-        setCurrentPage={setCurrentReviewPage}
-      />
+          </AnimatePresence>
+          
+          {reviews.length > reviewsPerPage && (
+            <PaginationControls 
+              currentPage={currentReviewPage}
+              totalPages={totalReviewPages}
+              setCurrentPage={setCurrentReviewPage}
+            />
+          )}
+        </>
+      )}
     </motion.div>
   );
 };

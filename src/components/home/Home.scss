@@ -722,6 +722,51 @@
         font-family: 'Montserrat', sans-serif;
       }
     }
+    
+    .loading-spinner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.7);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+    
+    .error-message {
+      padding: 1.5rem;
+      background-color: rgba(255, 56, 55, 0.1);
+      border-left: 4px solid $primary;
+      margin: 2rem 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: 'Montserrat', sans-serif;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      
+      &:hover {
+        background-color: rgba(255, 56, 55, 0.15);
+        transform: translateY(-3px);
+        transition: all 0.3s ease;
+      }
+    }
+    
+    .no-reviews {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.5);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 300;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 2rem;
+      margin: 2rem 0;
+    }
   }
 
   .pagination-nav {
