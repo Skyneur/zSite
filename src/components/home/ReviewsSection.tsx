@@ -79,6 +79,7 @@ const ReviewsSection: React.FC = () => {
   useEffect(() => {
     const fetchReviews = async () => {
       try {
+        console.log("Tentative de récupération des avis...");
         setIsLoading(true);
         const response = await fetch("http://localhost:8080/reviews", {
           method: "GET",
@@ -87,15 +88,18 @@ const ReviewsSection: React.FC = () => {
           },
         });
         
+        console.log("Statut de la réponse:", response.status);
+        
         if (!response.ok) {
-          throw new Error("Erreur lors de la récupération des avis");
+          throw new Error(`Erreur lors de la récupération des avis (${response.status})`);
         }
         
         const data = await response.json();
+        console.log("Données récupérées:", data);
         setReviews(data);
         setError(null);
       } catch (err) {
-        console.error("Erreur de récupération:", err);
+        console.error("Erreur détaillée:", err);
         setError("Impossible de charger les avis. Veuillez réessayer plus tard.");
       } finally {
         setIsLoading(false);
