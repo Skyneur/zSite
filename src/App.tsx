@@ -11,6 +11,7 @@ import Page404 from './components/Page404';
 import PrivacyPolicy from './components/policies/PrivacyPolicy';
 import TermsOfSale from './components/policies/TermsOfSale';
 import Footer from './components/footer/Footer';
+import Tools from './components/tools/Tools';
 
 // data
 import { products } from './components/home/data/products';
@@ -26,7 +27,7 @@ const navPages = [
   },
   {
     name: 'Outils',
-    component: <div key="caa"></div>,
+    component: <Tools />,
   },
   {
     name: 'privacy-policy',

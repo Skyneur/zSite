@@ -7,10 +7,28 @@ const TermsOfSale: React.FC = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  const goToHome = () => {
+    // Dans l'App.tsx, vous utilisez setCurrentPage pour changer de page
+    // Cette fonction permet de rediriger vers la page d'accueil
+    window.location.href = '/';
+  };
+
   return (
     <div className="policy-container">
       <div className="policy-content">
-        <h1>Conditions de Vente</h1>
+        <div className="policy-header">
+          <h1>Conditions de Vente</h1>
+          <motion.div 
+            className="back-button"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={goToHome}
+          >
+            <a href="#" onClick={(e) => { e.preventDefault(); goToHome(); }}>
+              Retour à l'accueil
+            </a>
+          </motion.div>
+        </div>
 
         <section className="policy-intro">
           <p>
@@ -93,6 +111,17 @@ const TermsOfSale: React.FC = () => {
         </section>
 
         <div className="policy-date">Dernière mise à jour : 12 avril 2025</div>
+        
+        <motion.div 
+          className="back-button bottom"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={goToHome}
+        >
+          <a href="#" onClick={(e) => { e.preventDefault(); goToHome(); }}>
+            Retour à l'accueil
+          </a>
+        </motion.div>
       </div>
     </div>
   );
