@@ -80,7 +80,7 @@ const ReviewsSection: React.FC = () => {
     const fetchReviews = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch("http://212.227.80.123:8080/reviews", {
+        const response = await fetch("http://localhost:8080/reviews", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
