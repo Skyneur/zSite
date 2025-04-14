@@ -12,6 +12,7 @@ import PrivacyPolicy from './components/policies/PrivacyPolicy';
 import TermsOfSale from './components/policies/TermsOfSale';
 import Footer from './components/footer/Footer';
 import Tools from './components/tools/Tools';
+import MobileRedirect from './components/mobile/MobileRedirect';
 
 // data
 import { products } from './components/home/data/products';
@@ -41,10 +42,27 @@ const navPages = [
   },
 ];
 
+// Mobile
+const isMobileDevice = () => {
+  return window.innerWidth < 800;
+};
+
 const App: FC = () => {
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [progress, setProgress] = useState<number>(0);
   const [notFound, setNotFound] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(isMobileDevice());
+    };
+    
+    checkMobile();
+    
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     const content = document.getElementById('content');
@@ -79,8 +97,11 @@ const App: FC = () => {
     }
   }, []);
 
-  // Filtrer les pages qui ne sont pas cachées pour la navbar
   const visibleNavPages = navPages.filter(page => !page.hidden);
+
+  if (isMobile) {
+    return <MobileRedirect />;
+  }
 
   return (
     <div id="app">
