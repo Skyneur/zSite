@@ -80,6 +80,7 @@
 
   .review-content {
     flex-grow: 1; // Faire grandir le contenu pour remplir l'espace
+    overflow-y: auto;
     p {
       margin: 0;
       font-size: 14px;
