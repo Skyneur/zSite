@@ -10,11 +10,11 @@ const zUIDocumentation: Documentation = {
       avatar: images.avatar,
     },
     {
-      name: 'Soren',
+      name: 'Jules',
       avatar: images.avatar,
     },
     {
-      name: 'Soren',
+      name: 'Skyneur',
       avatar: images.avatar,
     },
   ],
