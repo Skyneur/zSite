@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import './Home.scss';
+import { API_BASE_URL } from '../../config/api';
 
 import { HomeProps } from './types';
 import HeroSection from './HeroSection';
@@ -21,17 +22,21 @@ const Home: React.FC<HomeProps> = ({ products }) => {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const response = await fetch('/api/views', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
+      try {
+        const response = await fetch(`${API_BASE_URL}/views`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        const data = await response.json();
+        setUsers(data.users);
+      } catch (error) {
+        console.error('Erreur lors de la récupération des utilisateurs:', error);
       }
-      const data = await response.json();
-      setUsers(data.users);
     };
     fetchUsers();
   }, []);
