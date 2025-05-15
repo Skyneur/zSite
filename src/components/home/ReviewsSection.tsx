@@ -6,8 +6,6 @@ import filledStar from '../../assets/icons/etoiles1.png';
 import emptyStar from '../../assets/icons/etoiles2.png';
 import user from '../../assets/icons/zUser.png';
 
-import { API_BASE_URL } from '../../config/api';
-
 const PaginationControls: React.FC<{
   currentPage: number;
   totalPages: number;
@@ -100,7 +98,8 @@ const ReviewsSection: React.FC = () => {
       try {
         console.log('Tentative de récupération des avis...');
         setIsLoading(true);
-        const response = await fetch(`${API_BASE_URL}/reviews`, {
+        // Utiliser directement l'URL qui fonctionne au lieu de API_BASE_URL
+        const response = await fetch('http://212.227.80.123:8080/api/reviews', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
