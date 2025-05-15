@@ -21,7 +21,7 @@ const Home: React.FC<HomeProps> = ({ products }) => {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const response = await fetch('http://212.227.80.123:8080/api/views', {
+      const response = await fetch('/api/views', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
