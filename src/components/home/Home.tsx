@@ -21,28 +21,17 @@ const Home: React.FC<HomeProps> = ({ products }) => {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      try {
-        // Utilisation d'un protocole relatif qui s'adapte automatiquement à HTTP ou HTTPS
-        const apiUrl = window.location.protocol === 'https:' 
-          ? 'https://212.227.80.123:8080/api/views' 
-          : 'http://212.227.80.123:8080/api/views';
-          
-        const response = await fetch(apiUrl, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-        
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-        
-        const data = await response.json();
-        setUsers(data.users);
-      } catch (error) {
-        console.error("Erreur lors de la récupération des utilisateurs:", error);
+      const response = await fetch('http://212.227.80.123:8080/api/views', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
       }
+      const data = await response.json();
+      setUsers(data.users);
     };
     fetchUsers();
   }, []);

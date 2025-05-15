@@ -98,13 +98,8 @@ const ReviewsSection: React.FC = () => {
       try {
         console.log('Tentative de récupération des avis...');
         setIsLoading(true);
-        
-        // Utilisation d'un protocole relatif qui s'adapte automatiquement à HTTP ou HTTPS
-        const apiUrl = window.location.protocol === 'https:' 
-          ? 'https://212.227.80.123:8080/api/reviews' 
-          : 'http://212.227.80.123:8080/api/reviews';
-        
-        const response = await fetch(apiUrl, {
+        // Utiliser directement l'URL qui fonctionne au lieu de API_BASE_URL
+        const response = await fetch('http://212.227.80.123:8080/api/reviews', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
