@@ -17,27 +17,6 @@ interface User {
 }
 
 const Home: React.FC<HomeProps> = ({ products }) => {
-  const [users, setUsers] = useState<Array<User>>([]);
-
-  useEffect(() => {
-    const fetchUsers = async () => {
-      const response = await fetch('/api/views', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        mode: 'cors',
-        credentials: 'omit',
-      });
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      const data = await response.json();
-      setUsers(data.users);
-    };
-    fetchUsers();
-  }, []);
-
   const scrollToNextSection = useCallback(() => {
     const aboutUsSection = document.getElementById('aboutus');
     if (aboutUsSection) {

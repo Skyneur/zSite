@@ -98,7 +98,7 @@ const ReviewsSection: React.FC = () => {
       try {
         console.log('Tentative de récupération des avis...');
         setIsLoading(true);
-        const response = await fetch('/api/reviews', {
+        const response = await fetch('/reviews', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
