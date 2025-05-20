@@ -2,7 +2,6 @@
   "name": "zsite",
   "version": "0.1.1",
   "private": true,
-  "proxy": "https://api.zsquad.fr",
   "dependencies": {
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",

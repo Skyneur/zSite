@@ -98,7 +98,7 @@ const ReviewsSection: React.FC = () => {
       try {
         console.log('Tentative de récupération des avis...');
         setIsLoading(true);
-        const response = await fetch('/reviews', {
+        const response = await fetch('https://api.zsquad.fr/reviews', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
