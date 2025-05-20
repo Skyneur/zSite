@@ -26,6 +26,8 @@ const Home: React.FC<HomeProps> = ({ products }) => {
         headers: {
           'Content-Type': 'application/json',
         },
+        mode: 'cors',
+        credentials: 'omit',
       });
       if (!response.ok) {
         throw new Error('Network response was not ok');

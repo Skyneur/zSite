@@ -98,7 +98,6 @@ const ReviewsSection: React.FC = () => {
       try {
         console.log('Tentative de récupération des avis...');
         setIsLoading(true);
-        // Utiliser directement l'URL qui fonctionne au lieu de API_BASE_URL
         const response = await fetch(
           'https://212.227.80.123:8080/api/reviews',
           {
@@ -106,6 +105,8 @@ const ReviewsSection: React.FC = () => {
             headers: {
               'Content-Type': 'application/json',
             },
+            mode: 'cors',
+            credentials: 'omit',
           }
         );
 
