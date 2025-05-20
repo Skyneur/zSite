@@ -2,6 +2,7 @@
   "name": "zsite",
   "version": "0.1.1",
   "private": true,
+  "proxy": "https://212.227.80.123:8080",
   "dependencies": {
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
