@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
 import { motion } from 'framer-motion';
 import './Home.scss';
 
@@ -9,12 +9,6 @@ import ProductsSection from './ProductsSection';
 import ReviewsSection from './ReviewsSection';
 import FaqSection from './FaqSection';
 import Footer from '../footer/Footer';
-
-interface User {
-  ip: string;
-  visitCount: number;
-  lastVisit: string;
-}
 
 const Home: React.FC<HomeProps> = ({ products }) => {
   const scrollToNextSection = useCallback(() => {
