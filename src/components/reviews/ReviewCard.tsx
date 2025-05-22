@@ -32,6 +32,10 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
               alt={review.reviewer_name}
               className="reviewer-avatar"
               loading="lazy"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = user;
+              }}
             />
           </div>
           <div className="name-date">
