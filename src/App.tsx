@@ -17,6 +17,21 @@ import MobileRedirect from './components/mobile/MobileRedirect';
 // data
 import { products } from './components/home/data/products';
 
+// Gestionnaire pour les erreurs WebSocket en développement
+if (process.env.NODE_ENV === 'development') {
+  console.log('WebSocket error handler installed');
+  
+  window.addEventListener('error', (event) => {
+    if (event.message && event.message.includes('WebSocket')) {
+      console.warn('WebSocket connection error intercepted:', event.message);
+      // Empêcher l'erreur de bloquer l'application
+      event.preventDefault();
+      return true;
+    }
+    return false;
+  });
+}
+
 const navPages = [
   {
     name: 'Accueil',
@@ -52,6 +67,20 @@ const App: FC = () => {
   const [progress, setProgress] = useState<number>(0);
   const [notFound, setNotFound] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [wsErrorOccurred, setWsErrorOccurred] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Gestionnaire d'erreurs WebSocket pour React Refresh
+    const handleWebSocketError = () => {
+      if (!wsErrorOccurred) {
+        console.warn('WebSocket connection to development server failed. Hot reloading might not work.');
+        setWsErrorOccurred(true);
+      }
+    };
+    
+    window.addEventListener('error', handleWebSocketError);
+    return () => window.removeEventListener('error', handleWebSocketError);
+  }, [wsErrorOccurred]);
 
   useEffect(() => {
     const checkMobile = () => {
