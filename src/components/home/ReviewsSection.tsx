@@ -5,6 +5,7 @@ import ReviewCard from '../reviews/ReviewCard';
 import filledStar from '../../assets/icons/etoiles1.png';
 import emptyStar from '../../assets/icons/etoiles2.png';
 import user from '../../assets/icons/zUser.png';
+import API_ENDPOINTS from '../../config/api';
 
 const PaginationControls: React.FC<{
   currentPage: number;
@@ -98,12 +99,13 @@ const ReviewsSection: React.FC = () => {
       try {
         console.log('Tentative de récupération des avis...');
         setIsLoading(true);
-        // Utiliser directement l'URL qui fonctionne au lieu de API_BASE_URL
-        const response = await fetch('http://212.227.80.123:8080/api/reviews', {
+        const response = await fetch(API_ENDPOINTS.REVIEWS, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
           },
+          mode: 'cors',
+          credentials: 'omit',
         });
 
         console.log('Statut de la réponse:', response.status);
