@@ -248,6 +248,10 @@ const ReviewStats: React.FC<ReviewStatsProps> = React.memo(
               }
               alt={review.reviewer_name}
               loading="lazy"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = user;
+              }}
             />
           </div>
         ))}
