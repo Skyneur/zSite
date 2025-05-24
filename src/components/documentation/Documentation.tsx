@@ -14,7 +14,7 @@ const wrapLongBlocks = (content: string) => {
     /```(lua|bash)([\s\S]*?)```/g, 
     (match, language, code) => {
       if (code.length > 500) { // Si le code est très long
-        return `\`\`\`${language} long-code-block\n${code}\`\`\``;
+        return `\`\`\`${language}\n${code}\`\`\``;
       }
       return match;
     }
@@ -619,12 +619,16 @@ const Documentation: FC = () => {
           const language = matches[1];
           const code = matches[2].trim();
           
+          // Ajoute la classe CSS 'long-code-block' si le code est long
+          const codeClass = code.length > 500 ? 'long-code-block' : '';
+          
           return (
             <CodeBlock 
               key={index}
               language={language}
               fileName={`${language}`}
               code={code}
+              className={codeClass}
             />
           );
         }

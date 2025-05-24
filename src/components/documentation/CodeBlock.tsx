@@ -7,9 +7,10 @@ interface CodeBlockProps {
   language: string;
   fileName?: string;
   code: string;
+  className?: string; // Ajouter cette ligne
 }
 
-const CodeBlock: FC<CodeBlockProps> = ({ language, fileName, code }) => {
+const CodeBlock: FC<CodeBlockProps> = ({ language, fileName, code, className }) => {
   const [copied, setCopied] = useState(false);
   const codeRef = useRef<HTMLDivElement>(null);
   const rawCode = code.trim(); // Code brut sans formatage HTML
@@ -67,7 +68,7 @@ const CodeBlock: FC<CodeBlockProps> = ({ language, fileName, code }) => {
   };
 
   return (
-    <div className="code-block">
+    <div className={`code-block ${className || ''}`}>
       <div className="overlap-group">
         <div className="div-3">
           <div className="devicon-plain-lua">
