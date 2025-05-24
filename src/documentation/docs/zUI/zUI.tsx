@@ -21,7 +21,7 @@ const zUIDocumentation: Documentation = {
   name: 'zUI',
   description:
     'zUI est une bibliothèque avancée pour créer des menus NUI dans FiveM, alliant sobriété, optimisation et esthétique.',
-  version: '2.0.0',
+  version: '0.0.6',
   lastUpdate: '2023-06-15',
   githubUrl: 'https://github.com/ZProject-Official/zUI',
   sections: [
